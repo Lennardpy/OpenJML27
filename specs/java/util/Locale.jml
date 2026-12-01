@@ -94,19 +94,19 @@ public final class Locale implements Cloneable, Serializable {
     public  /*@ pure*/  /*@ non_null*/ String getISO3Country()
         throws MissingResourceException;
 
-    public final  /*@ pure*/  /*@ non_null*/ String getDisplayLanguage();
+    public  /*@ pure*/  /*@ non_null*/ String getDisplayLanguage();
 
     public  /*@ pure*/  /*@ non_null*/ String getDisplayLanguage( /*@ non_null*/ Locale inLocale);
 
-    public final  /*@ pure*/  /*@ non_null*/ String getDisplayCountry();
+    public  /*@ pure*/  /*@ non_null*/ String getDisplayCountry();
 
     public  /*@ pure*/  /*@ non_null*/ String getDisplayCountry( /*@ non_null*/ Locale inLocale);
 
-    public final  /*@ pure*/  /*@ non_null*/ String getDisplayVariant();
+    public  /*@ pure*/  /*@ non_null*/ String getDisplayVariant();
 
     public  /*@ pure*/  /*@ non_null*/ String getDisplayVariant( /*@ non_null*/ Locale inLocale);
 
-    public final  /*@ pure*/  /*@ non_null*/ String getDisplayName();
+    public  /*@ pure*/  /*@ non_null*/ String getDisplayName();
 
     public  /*@ pure*/  /*@ non_null*/ String getDisplayName( /*@ non_null*/ Locale inLocale);
     public  /*@ non_null*/ Object clone();

@@ -46,7 +46,7 @@ abstract class AbstractStringBuilder implements Appendable,CharSequence {
 //    public int codePointCount(int, int);
 //    public int offsetByCodePoints(int, int);
 
-    /*-RAC@ public normal_behavior
+    /*-RAC@ also public normal_behavior // also: CharSequence.getChars exists since JDK 25
       @   requires 0 <= srcBegin <= srcEnd <= chars.length;
       @   requires 0 <= dstBegin && dstBegin + srcEnd - srcBegin <= dst.length;
       @   assignable dst[dstBegin .. dstBegin+srcEnd-srcBegin];

@@ -8,11 +8,6 @@ public class AtomicLong extends Number implements java.io.Serializable {
 //  static final boolean VM_SUPPORTS_LONG_CAS;
   /*@ spec_public */ private volatile long value;
   
-  //@ private normal_behavior
-  //@   ensures true;
-  //@ pure
-  private static native boolean VMSupportsCS8();
-
   //@ public normal_behavior
   //-RAC@   ensures value == v;
   //+RAC@   ensures get() == v;

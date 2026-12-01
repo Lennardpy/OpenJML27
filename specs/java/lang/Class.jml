@@ -28,7 +28,7 @@ import java.lang.constant.Constable;
 public final class Class<T> implements java.io.Serializable,
     Constable, TypeDescriptor.OfField<Class<?>>, AnnotatedElement, GenericDeclaration, Type {
 
-    private Class(ClassLoader classLoader, Class<?> arrayComponentType);
+    private Class(ClassLoader loader, Class<?> arrayComponentType, char mods, java.security.ProtectionDomain pd, boolean isPrim, char flags);
 
 
     /*@ also public normal_behavior
