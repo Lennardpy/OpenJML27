@@ -1,6 +1,7 @@
 name: Build OpenJML
 
 ## This workflow builds and creates a new OpenJML release.
+## OpenJML27: it builds OpenJML on JDK 27 from this repository's 'main' branch, with the Specs from its 'specs' branch.
 ## The release number is taken from the OpenJML/version.txt file; a build from a dev-* branch adds "-dev" (#1041),
 ## so dev and master builds fill separate drafts (e.g. 21.0.28a-dev and 21.0.28a). openjml --version is unchanged.
 ## The workflow clones the master branch of all the OpenJML components, builds the release, running the release tests, packaging it into a zip file,
