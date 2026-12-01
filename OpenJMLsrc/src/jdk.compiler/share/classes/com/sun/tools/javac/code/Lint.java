@@ -92,6 +92,25 @@ public class Lint {
         return this;
     }
 
+    /**
+     * OPENJML - added: like augment(sym), but also applies the @SuppressWarnings among the given annotation trees,
+     * those of a declaration in a .jml specification file, whose symbol may come from a class file and so lack them.
+     */
+    public Lint augment(Symbol sym, com.sun.tools.javac.util.List<com.sun.tools.javac.tree.JCTree.JCAnnotation> specAnnotations) {
+        Lint lint = augment(sym);
+        if (specAnnotations == null || specAnnotations.isEmpty())
+            return lint;
+        EnumSet<LintCategory> suppressions = suppressionsFrom(specAnnotations.stream()
+            .map(a -> a.attribute).filter(java.util.Objects::nonNull));
+        suppressions.removeAll(lint.suppressedValues);
+        if (suppressions.isEmpty())
+            return lint;
+        Lint result = new Lint(lint);
+        result.values.removeAll(suppressions);
+        result.suppressedValues.addAll(suppressions);
+        return result;
+    }
+
     // Does sym's declaration have a (non-useless) @Deprecated annotation?
     public static boolean isDeprecatedDeclaration(Symbol sym) {
         return sym.isDeprecated() && sym.isDeprecatableViaAnnotation();
@@ -484,6 +503,7 @@ public class Lint {
     }
 
     public void enable(LintCategory lc) { // OPENJML - added
+        initializeRootIfNeeded(); // JDK 27 computes the root values lazily
         values.add(lc);
     }
 

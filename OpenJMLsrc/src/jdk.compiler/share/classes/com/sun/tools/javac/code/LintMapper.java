@@ -190,7 +190,12 @@ public class LintMapper {
         // After attribution: Discard the span from "unmappedDecls" and populate the declaration's subtree under "rootRange"
         void afterAttr(JCTree tree) {
             for (Iterator<Span> i = unmappedDecls.iterator(); i.hasNext(); ) {
-                if (i.next().contains(tree.pos())) {
+                Span span = i.next();
+                if (span.contains(tree.pos())) {
+                    // OPENJML - OpenJML also attributes nested classes on their own; such a class is not the top-level
+                    // declaration: leave that unmapped (its warnings wait) until the top-level declaration is attributed
+                    if (org.jmlspecs.openjml.Utils.isJML() && !span.equals(new Span(tree)))
+                        return;
                     rootRange.populateSubtree(tree);
                     i.remove();
                     return;
@@ -262,7 +267,19 @@ public class LintMapper {
 
         // Create a node representing the given declaration and its corresponding Lint configuration
         LintRange(JCTree tree, Lint lint) {
-            this(new Span(tree), lint, new LinkedList<>());
+            this(jmlSpan(tree), lint, new LinkedList<>());
+        }
+
+        // OPENJML - the JML specification of a method precedes the method declaration; include it in the method's
+        // range so that, as through JDK 21, the method's @SuppressWarnings also applies to its specification
+        private static Span jmlSpan(JCTree tree) {
+            Span span = new Span(tree);
+            if (tree instanceof org.jmlspecs.openjml.JmlTree.JmlMethodDecl md && md.methodSpecs != null) {
+                int specStart = TreeInfo.getStartPos(md.methodSpecs);
+                if (specStart >= 0 && specStart < span.startPos())
+                    span = new Span(specStart, span.endPos());
+            }
+            return span;
         }
 
         // Find the most specific node in this tree (including me) that contains the given position, if any
@@ -280,6 +297,16 @@ public class LintMapper {
             return bestMatch;
         }
 
+        // OPENJML - the annotation trees of a declaration
+        private static com.sun.tools.javac.util.List<JCAnnotation> jmlAnnotations(JCTree tree) {
+            return switch (tree) {
+                case JCClassDecl t -> t.mods.annotations;
+                case JCMethodDecl t -> t.mods.annotations;
+                case JCVariableDecl t -> t.mods.annotations;
+                default -> null;
+            };
+        }
+
         // Populate a sparse subtree corresponding to the given nested declaration.
         // Only when the Lint configuration differs from the parent is a node added.
         void populateSubtree(JCTree tree) {
@@ -287,6 +314,11 @@ public class LintMapper {
 
                 private LintRange currentNode = LintRange.this;
 
+                @Override
+                public void visitTree(JCTree tree) {
+                    // OPENJML - JML-only nodes (clauses, specification statements) declare nothing a Lint applies to;
+                    // the default visitTree throws
+                }
                 @Override
                 public void visitModuleDef(JCModuleDecl tree) {
                     scanDecl(tree, tree.sym, super::visitModuleDef);
@@ -317,7 +349,8 @@ public class LintMapper {
                     }
 
                     // Update the Lint using the declaration; if there's no change, then we don't need a new node here
-                    Lint newLint = currentNode.lint.augment(symbol);
+                    Lint newLint = org.jmlspecs.openjml.Utils.isJML() // OPENJML - a .jml declaration's @SuppressWarnings
+                        ? currentNode.lint.augment(symbol, jmlAnnotations(tree)) : currentNode.lint.augment(symbol);
                     if (newLint == currentNode.lint) {  // note: lint.augment() returns the same instance if there's no change
                         recursor.accept(tree);
                         return;
