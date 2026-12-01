@@ -1,0 +1,23 @@
+package jdk.internal.event;
+
+// JDK 27: java.lang.Throwable and java.lang.Error report their construction to this class when JFR tracing
+// is enabled. The tracing has no effect that specifications can observe; the message may be null.
+
+//@ non_null_by_default
+public final class ThrowableTracer {
+
+    //@ public normal_behavior
+    //@   requires true;
+    //@   assignable \nothing;
+    public static void traceError(Class<?> clazz, /*@ nullable */ String message);
+
+    //@ public normal_behavior
+    //@   requires true;
+    //@   assignable \nothing;
+    public static void traceThrowable(Class<?> clazz, /*@ nullable */ String message);
+
+    //@ public normal_behavior
+    //@   requires true;
+    //@   assignable \nothing;
+    public static void emitStatistics();
+}
