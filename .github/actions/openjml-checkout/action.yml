@@ -35,8 +35,9 @@ runs:
           mkdir -p "${{ inputs.folder }}"
           cd "${{ inputs.folder }}"
         fi
-        git clone -b ${{ inputs.branch }} --depth 1 https://github.com/OpenJML/OpenJML
-        git clone -b ${{ inputs.specs-branch != '' && inputs.specs-branch || inputs.branch }} --depth 1 https://github.com/OpenJML/Specs
+        ## OpenJML27: this repository holds OpenJML (its branches) and the Specs for JDK 27 (branch 'specs')
+        git clone -b ${{ inputs.branch }} --depth 1 https://github.com/${{ github.repository }} OpenJML
+        git clone -b ${{ inputs.specs-branch != '' && inputs.specs-branch || 'specs' }} --depth 1 https://github.com/${{ github.repository }} Specs
         git clone -b master-21 --depth 1 https://github.com/OpenJML/OpenJMLDemo
         git clone -b master --depth 1 https://github.com/OpenJML/JMLAnnotations
         git clone -b master --depth 1 https://github.com/OpenJML/openjml.github.io

@@ -9,7 +9,7 @@ name: CodeQL
 
 on:
   push:
-    branches: [ dev-21, master-21 ]
+    branches: [ main ]
   workflow_dispatch:
     inputs:
       queries:
