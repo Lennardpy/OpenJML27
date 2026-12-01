@@ -1,7 +1,7 @@
 package java.util;
 
 //@ non_null_by_default
-public class Collections {
+public final class Collections {
 //  private static final int BINARYSEARCH_THRESHOLD;
 //  private static final int REVERSE_THRESHOLD;
 //  private static final int SHUFFLE_THRESHOLD;

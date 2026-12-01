@@ -100,9 +100,6 @@ public class Thread implements Runnable {
   public void run();
 //  private void exit();
   
-  @Deprecated(since="1.2")
-  public final void stop();
-
   //@ public normal_behavior
   //@   ensures true;
   //@ pure
@@ -123,8 +120,6 @@ public class Thread implements Runnable {
   //@   ensures \result == !dead;
   //@ pure
   public final boolean isAlive();
-  public final void suspend();
-  public final void resume();
   public final void setPriority(int p);
   public final int getPriority();
   public final synchronized void setName(String name);
@@ -132,7 +127,6 @@ public class Thread implements Runnable {
   public final ThreadGroup getThreadGroup();
   public static int activeCount();
   public static int enumerate(Thread[] tt);
-  public int countStackFrames();
   public final synchronized void join(long t) throws InterruptedException;
   public final synchronized void join(long t, int tt) throws InterruptedException;
   

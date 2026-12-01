@@ -1,7 +1,7 @@
 package java.lang;
 
 //@ non_null_by_default
-public class Runtime {
+public final class Runtime {
     
     //@ model public static int systemExitValue;
     

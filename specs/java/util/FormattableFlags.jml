@@ -1,6 +1,6 @@
 package java.util;
 
-public class FormattableFlags {
+public final class FormattableFlags {
 
     //@ private normal_behavior
     //@ pure

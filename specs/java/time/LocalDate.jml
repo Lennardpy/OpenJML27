@@ -19,11 +19,11 @@ public final class LocalDate implements java.time.temporal.Temporal, java.time.t
     public static final LocalDate EPOCH;
 
     //@ spec_public
-    private final int year; //-RAC@ in theHashCode;
+    private final transient int year; //-RAC@ in theHashCode;
     //@ spec_public
-    private final short month; //-RAC@ in theHashCode;
+    private final transient byte month; //-RAC@ in theHashCode;
     //@ spec_public
-    private final short day; //-RAC@ in theHashCode;
+    private final transient byte day; //-RAC@ in theHashCode;
     
     //-RAC@ no_state helper
     //-RAC@ public static model long epochDay(int y, short m, short d);
