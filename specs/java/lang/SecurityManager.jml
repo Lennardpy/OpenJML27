@@ -7,7 +7,7 @@
 // along with JML; see the file COPYING.  If not, write to
 // the Free Software Foundation, 675 Mass Ave, Cambridge, MA 02139, USA.
 
-/** This specification file was generated automatically and edited by cok
+/* This specification file was generated automatically and edited by cok
  *  The 1.5 difference is in the signatures of currentLoadedClass and checkMemberAccess // 1.5 DIFFERENCE
 */
 
