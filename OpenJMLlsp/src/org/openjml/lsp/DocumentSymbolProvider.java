@@ -41,7 +41,7 @@ import java.util.List;
  * members are shown.  Synthetic names ({@code this$0}, {@code <clinit>}, etc.)
  * are omitted.
  *
- * <p>Full ranges use the AST's end-position table ({@link JmlCompilationUnit#endPositions});
+ * <p>Full ranges use the end positions stored in the AST nodes;
  * selection ranges locate the identifier name with a short forward scan from the
  * node start position.
  */
@@ -262,8 +262,7 @@ public class DocumentSymbolProvider {
 
         private Range fullRange(JCTree tree, Range selectionRange) {
             Position start = offsetToPos(tree.pos);
-            int endOffset  = cu.endPositions != null
-                    ? tree.getEndPosition(cu.endPositions) : -1;
+            int endOffset  = tree.getEndPosition(); // JDK 27: end positions are stored in the trees
             Position end = (endOffset > tree.pos) ? offsetToPos(endOffset) : start;
             // LSP requires selectionRange ⊆ fullRange.  Clamp both ends so
             // the invariant holds even when AST positions are imprecise (e.g.

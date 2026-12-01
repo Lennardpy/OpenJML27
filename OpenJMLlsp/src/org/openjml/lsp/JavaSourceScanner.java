@@ -103,7 +103,7 @@ public class JavaSourceScanner {
             }
 
             int startLine = Math.max(0, (int) cu.lineMap.getLineNumber(tree.pos) - 1);
-            int endOffset = cu.endPositions != null ? tree.getEndPosition(cu.endPositions) : -1;
+            int endOffset = tree.getEndPosition(); // JDK 27: end positions are stored in the trees
             int endLine = (endOffset > tree.pos)
                     ? Math.max(startLine, (int) cu.lineMap.getLineNumber(endOffset) - 1)
                     : startLine;

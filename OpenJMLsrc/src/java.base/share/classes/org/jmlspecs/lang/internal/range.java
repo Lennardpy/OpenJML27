@@ -1,7 +1,7 @@
-/** This class is the runtime representation of the JML built-in primitive \range type. */
 package org.jmlspecs.lang.internal;
 import org.jmlspecs.lang.IJmlPrimitiveType;
 
+/** This class is the runtime representation of the JML built-in primitive \range type. */
 //@ immutable no_state 
 public class range implements IJmlPrimitiveType {
 	

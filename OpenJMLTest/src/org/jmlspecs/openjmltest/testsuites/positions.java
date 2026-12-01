@@ -125,7 +125,7 @@ public class positions extends JmlTestSuite {
                     JCCompilationUnit tree = parser.parseCompilationUnit();
                     assertTrue("parse failure", tree != null);
                     result = Finder.find(clazz,tree);
-                    assertEquals("end position-A", endpos, result.getEndPosition(tree.endPositions));
+                    assertEquals("end position-A", endpos, result.getEndPosition());
                     ztree = tree;
                 } else {
                     parser.getScanner().setJml(true);

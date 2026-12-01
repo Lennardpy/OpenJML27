@@ -196,6 +196,12 @@ public class LintMapper {
                     return;
                 }
             }
+            // OPENJML - OpenJML attributes declarations that parsing did not record here (e.g. declarations
+            // from .jml specification files, or ones attributed again); map their lint ranges anyway
+            if (org.jmlspecs.openjml.Utils.isJML()) {
+                rootRange.populateSubtree(tree);
+                return;
+            }
             throw new AssertionError("top-level declaration not found");
         }
 
