@@ -9,7 +9,7 @@ public class typecheckswitch extends TCBase {
     @Override
     public void setUp() throws Exception {
         super.setUp();
-        addOptions("--source", "21");
+        addOptions("--source", "27"); // JDK 27: --enable-preview requires the current release
         addOptions("--enable-preview"); // Needed to allow unnamed vars in patterns
         addOptions("--check");
         expectedExit = 0;

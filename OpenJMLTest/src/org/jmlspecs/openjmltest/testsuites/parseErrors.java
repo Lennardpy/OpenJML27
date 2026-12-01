@@ -11,7 +11,7 @@ public class parseErrors extends ParseBase {
     public void setUp() throws Exception {
         super.setUp();
         // These options are needed for stringTemplate(); they have to be set before postOptions() is called
-        addOptions("--source","21");
+        addOptions("--source", "27"); // JDK 27: --enable-preview requires the current release
         addOptions("--enable-preview","--enable-preview");
         addOptions("--check");
         postOptions();
@@ -285,7 +285,7 @@ public class parseErrors extends ParseBase {
             checkParseErrors("public c A {}");
         } catch (AssertionError a) {
             assertEquals("Intentional failure issued wrong message",
-                    "More errors observed (1) than expected. First extra: /TEST.java:1: error: class, interface, enum, or record expected line=1 col=8 start=0 pos=7 end=7",
+                    "More errors observed (1) than expected. First extra: /TEST.java:1: error: class, interface, annotation type, enum, record, method or field expected line=1 col=8 start=0 pos=7 end=7",
                     a.getMessage());
         }
     }
@@ -298,7 +298,7 @@ public class parseErrors extends ParseBase {
             checkParseErrors("public c A {}");
         } catch (AssertionError a) {
             assertEquals("Intentional failure issued wrong message",
-                    "More errors observed (1) than expected. First extra: /TEST.java:1: error: class, interface, enum, or record expected line=1 col=8 start=0 pos=7 end=7",
+                    "More errors observed (1) than expected. First extra: /TEST.java:1: error: class, interface, annotation type, enum, record, method or field expected line=1 col=8 start=0 pos=7 end=7",
                     a.getMessage());
         } finally {
             out = savedout;
@@ -310,11 +310,11 @@ public class parseErrors extends ParseBase {
         noExtraPrinting = true;
         try {
             checkParseErrors("public c A {}"
-                ,"/TEST.java:1: error: class, interface, enum, or record expected"
+                ,"/TEST.java:1: error: class, interface, annotation type, enum, record, method or field expected"
                 );
         } catch (AssertionError a) {
             assertEquals("Intentional failure issued wrong message", 
-                    "Failed to match diagnostic 0 (col): /TEST.java:1: error: class, interface, enum, or record expected line=1 col=8 start=0 pos=7 end=7", 
+                    "Failed to match diagnostic 0 (col): /TEST.java:1: error: class, interface, annotation type, enum, record, method or field expected line=1 col=8 start=0 pos=7 end=7", 
                     a.getMessage());
         }
     }
@@ -324,7 +324,7 @@ public class parseErrors extends ParseBase {
         noExtraPrinting = true;
         try {
             checkParseErrors("public c A {}"
-                ,"/TEST.java:1: error: class, interface, enum, or record expected", 8
+                ,"/TEST.java:1: error: class, interface, annotation type, enum, record, method or field expected", 8
                 ,"ZZZ", 8
                 );
         } catch (AssertionError a) {
@@ -343,7 +343,7 @@ public class parseErrors extends ParseBase {
                 );
         } catch (AssertionError a) {
             assertEquals("Intentional failure issued wrong message", 
-                    "Failed to match diagnostic 0 (text): /TEST.java:1: error: class, interface, enum, or record expected line=1 col=8 start=0 pos=7 end=7", 
+                    "Failed to match diagnostic 0 (text): /TEST.java:1: error: class, interface, annotation type, enum, record, method or field expected line=1 col=8 start=0 pos=7 end=7", 
                     a.getMessage());
         }
     }
@@ -353,11 +353,11 @@ public class parseErrors extends ParseBase {
         noExtraPrinting = true;
         try {
             checkParseErrors("public c A {}"
-                ,"/TEST.java:1: error: class, interface, enum, or record expected", 99
+                ,"/TEST.java:1: error: class, interface, annotation type, enum, record, method or field expected", 99
                 );
         } catch (AssertionError a) {
             assertEquals("Intentional failure issued wrong message", 
-                    "Failed to match diagnostic 0 (col): /TEST.java:1: error: class, interface, enum, or record expected line=1 col=8 start=0 pos=7 end=7", 
+                    "Failed to match diagnostic 0 (col): /TEST.java:1: error: class, interface, annotation type, enum, record, method or field expected line=1 col=8 start=0 pos=7 end=7", 
                     a.getMessage());
         }
     }
@@ -367,11 +367,11 @@ public class parseErrors extends ParseBase {
         noExtraPrinting = true;
         try {
             checkParseErrors("public c A {}"
-                ,"/TEST.java:1: error: class, interface, enum, or record expected", 8, 7, 7, 7
+                ,"/TEST.java:1: error: class, interface, annotation type, enum, record, method or field expected", 8, 7, 7, 7
                 );
         } catch (AssertionError a) {
             assertEquals("Intentional failure issued wrong message", 
-                    "Failed to match diagnostic 0 (start): /TEST.java:1: error: class, interface, enum, or record expected line=1 col=8 start=0 pos=7 end=7", 
+                    "Failed to match diagnostic 0 (start): /TEST.java:1: error: class, interface, annotation type, enum, record, method or field expected line=1 col=8 start=0 pos=7 end=7", 
                     a.getMessage());
         }
     }
@@ -381,11 +381,11 @@ public class parseErrors extends ParseBase {
         noExtraPrinting = true;
         try {
             checkParseErrors("public c A {}"
-                ,"/TEST.java:1: error: class, interface, enum, or record expected", 8, 0, -10, -10
+                ,"/TEST.java:1: error: class, interface, annotation type, enum, record, method or field expected", 8, 0, -10, -10
                 );
         } catch (AssertionError a) {
             assertEquals("Intentional failure issued wrong message", 
-                    "Failed to match diagnostic 0 (pos): /TEST.java:1: error: class, interface, enum, or record expected line=1 col=8 start=0 pos=7 end=7", 
+                    "Failed to match diagnostic 0 (pos): /TEST.java:1: error: class, interface, annotation type, enum, record, method or field expected line=1 col=8 start=0 pos=7 end=7", 
                     a.getMessage());
         }
     }
@@ -395,11 +395,11 @@ public class parseErrors extends ParseBase {
         noExtraPrinting = true;
         try {
             checkParseErrors("public c A {}"
-                ,"/TEST.java:1: error: class, interface, enum, or record expected", 8, 0, 7, -10
+                ,"/TEST.java:1: error: class, interface, annotation type, enum, record, method or field expected", 8, 0, 7, -10
                 );
         } catch (AssertionError a) {
             assertEquals("Intentional failure issued wrong message", 
-                    "Failed to match diagnostic 0 (end): /TEST.java:1: error: class, interface, enum, or record expected line=1 col=8 start=0 pos=7 end=7", 
+                    "Failed to match diagnostic 0 (end): /TEST.java:1: error: class, interface, annotation type, enum, record, method or field expected line=1 col=8 start=0 pos=7 end=7", 
                     a.getMessage());
         }
     }
@@ -409,11 +409,11 @@ public class parseErrors extends ParseBase {
         noExtraPrinting = true;
         try {
             checkParseErrors("public c A {}"
-                ,"/TEST.java:1: error: class, interface, enum, or record expected", 8, 0
+                ,"/TEST.java:1: error: class, interface, annotation type, enum, record, method or field expected", 8, 0
                 );
         } catch (AssertionError a) {
             assertEquals("Intentional failure issued wrong message", 
-                    "Failed to match diagnostic 0 (pos): /TEST.java:1: error: class, interface, enum, or record expected line=1 col=8 start=0 pos=7 end=7", 
+                    "Failed to match diagnostic 0 (pos): /TEST.java:1: error: class, interface, annotation type, enum, record, method or field expected line=1 col=8 start=0 pos=7 end=7", 
                     a.getMessage());
         }
     }
@@ -423,7 +423,7 @@ public class parseErrors extends ParseBase {
         noExtraPrinting = true;
         try {
             checkParseErrors("public c A {}"
-                ,"/TEST.java:1: error: class, interface, enum, or record expected", 8, 0, 7
+                ,"/TEST.java:1: error: class, interface, annotation type, enum, record, method or field expected", 8, 0, 7
                 );
         } catch (AssertionError a) {
             assertEquals("Intentional failure issued wrong message", 
@@ -437,7 +437,7 @@ public class parseErrors extends ParseBase {
         noExtraPrinting = true;
         try {
             checkParseErrors("public c A {}"
-                ,"/TEST.java:1: error: class, interface, enum, or record expected", 8, 0, 7, 7, 7
+                ,"/TEST.java:1: error: class, interface, annotation type, enum, record, method or field expected", 8, 0, 7, 7, 7
                 );
         } catch (AssertionError a) {
             assertEquals("Intentional failure issued wrong message", 
@@ -455,7 +455,7 @@ public class parseErrors extends ParseBase {
                 );
         } catch (AssertionError a) {
             assertEquals("Intentional failure issued wrong message", 
-                    "Failed to match diagnostic 0 (text): /TEST.java:1: error: class, interface, enum, or record expected line=1 col=8 start=0 pos=7 end=7", 
+                    "Failed to match diagnostic 0 (text): /TEST.java:1: error: class, interface, annotation type, enum, record, method or field expected line=1 col=8 start=0 pos=7 end=7", 
                     a.getMessage());
         }
     }

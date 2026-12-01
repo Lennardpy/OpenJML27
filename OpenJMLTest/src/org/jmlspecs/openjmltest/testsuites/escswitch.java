@@ -12,7 +12,7 @@ public class escswitch extends EscBase {
     @Override
     public void setUp() throws Exception {
         super.setUp();
-        addOptions("--source", "21");
+        addOptions("--source", "27"); // JDK 27: --enable-preview requires the current release
         addOptions("--enable-preview"); // To allow unnamed vars in pattern matching
         addOptions("--check-feasibility=exit,switch,return");
         expectedExit = 0;
