@@ -36,6 +36,16 @@ runs:
       with:
         distribution: Ubuntu-24.04
         additional-packages: autoconf make zip unzip file cpio m4 openjdk-21-jdk pkg-config libsecret-1-dev build-essential
+    - name: JDK 27 inside WSL
+      ## OpenJML27: the release tests run RAC-compiled classes (class files for Java 27) with the 'java' on the
+      ## WSL PATH, which was the Ubuntu openjdk-21 package; Ubuntu 24.04 has no JDK 27 package
+      if: runner.os == 'Windows'
+      shell: wsl-bash {0}
+      run: |
+        sudo mkdir -p /opt/jdk27
+        curl -fsSL "https://api.adoptium.net/v3/binary/latest/27/ga/linux/x64/jdk/hotspot/normal/eclipse" | sudo tar -xz -C /opt/jdk27 --strip-components=1
+        for t in java javac jar; do sudo ln -sf /opt/jdk27/bin/$t /usr/local/bin/$t; done
+        java -version
     - name: Enable WSL interop
       ## Ubuntu-24.04 starts systemd as PID 1 by default, which prevents the
       ## WSL init from registering the binfmt_misc handler for Windows PE
