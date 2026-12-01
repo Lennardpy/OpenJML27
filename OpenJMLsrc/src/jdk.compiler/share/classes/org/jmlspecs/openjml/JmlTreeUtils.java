@@ -287,12 +287,8 @@ public class JmlTreeUtils {
     /** This sets the end position of newnode to be the same as that of srcnode;
      * the nodes are assumed to reference the same source file, which is the current source file. */
     public void copyEndPosition(JCTree newnode, JCTree srcnode) {
-        EndPosTable z = log.currentSource().getEndPosTable();
         try {
-        if (z != null) {
-        	int end = srcnode.getEndPosition(z);
-        	z.storeEnd(newnode, end);
-        }
+            newnode.endpos = srcnode.getEndPosition(); // OPENJML - JDK 27: end positions are stored in the trees
         } catch (StackOverflowError e) {
             Utils.debugOut().println();
         }

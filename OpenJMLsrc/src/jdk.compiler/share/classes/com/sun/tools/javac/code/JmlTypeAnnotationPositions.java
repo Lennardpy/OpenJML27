@@ -9,8 +9,8 @@ import com.sun.tools.javac.code.TypeAnnotations.TypeAnnotationPositions;
 // FIXME - not at all sure that this implementation is correct for its intended use
 public class JmlTypeAnnotationPositions extends TypeAnnotationPositions implements IJmlVisitor {
 
-    JmlTypeAnnotationPositions(TypeAnnotations typeAnnotations, boolean sigOnly) {
-        typeAnnotations.super(sigOnly);
+    JmlTypeAnnotationPositions(TypeAnnotations typeAnnotations, com.sun.tools.javac.tree.JCTree contextTree, boolean sigOnly) { // OPENJML - JDK 27 added contextTree
+        typeAnnotations.super(contextTree, sigOnly);
         // TODO Auto-generated constructor stub
     }
 

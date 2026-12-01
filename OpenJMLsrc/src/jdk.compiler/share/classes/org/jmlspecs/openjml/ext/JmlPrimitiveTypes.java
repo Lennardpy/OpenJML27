@@ -118,7 +118,7 @@ public class JmlPrimitiveTypes extends JmlExtension {
             } else {
                 var hasAngleBracket = parser.token().kind == TokenKind.LT;
                 var expectedNumArgs = numTypeArguments();
-                JCExpression typeExpr = parser.typeArgumentsOpt(id);
+                JCExpression typeExpr = parser.typeApplyOpt(id);
                 if (hasAngleBracket) {
                     if (expectedNumArgs == 0) {
                         Utils.instance(parser.context).error(parser.token().pos, parser.token().endPos, "jml.message",

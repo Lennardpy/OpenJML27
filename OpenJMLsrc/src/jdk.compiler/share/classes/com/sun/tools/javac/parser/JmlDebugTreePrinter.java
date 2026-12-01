@@ -10,7 +10,6 @@ import java.util.Map;
 
 import org.jmlspecs.openjml.visitors.JmlTreeScanner;
 
-import com.sun.tools.javac.parser.JavacParser.AbstractEndPosTable;
 import com.sun.tools.javac.tree.JCTree;
 import com.sun.tools.javac.tree.TreeInfo;
 
@@ -28,19 +27,12 @@ public class JmlDebugTreePrinter extends JmlTreeScanner {
     /** The output stream */
     PrintStream out;
     
-    /** The end position map */
-    /*@nullable*/ AbstractEndPosTable endPositions;
-    
-    // FIXME - should get endPositions from the log or source for the current tree node, since that can  change
-    
     /** A constructor for the tree
      * @param out where to write the output information
-     * @param endPositions the map with the end position information, obtained from a suitable parser
      */
-    public JmlDebugTreePrinter(PrintStream out, /*@nullable*/ AbstractEndPosTable endPositions) {
+    public JmlDebugTreePrinter(PrintStream out) {
     	super(null);
         this.out = out;
-        this.endPositions = endPositions;
     }
     
     /** Implements the superclass scan method to print out a line of information about
@@ -52,7 +44,7 @@ public class JmlDebugTreePrinter extends JmlTreeScanner {
                 + " " + t.getTag() 
                 + " " + t.getStartPosition() 
                 + " " + t.getPreferredPosition() 
-                + " " + (endPositions==null?"":Integer.toString(TreeInfo.getEndPos(t, endPositions))));
+                + " " + TreeInfo.getEndPos(t));
         String oldindent = indent;
         indent = indent + "  ";
         super.scan(t);

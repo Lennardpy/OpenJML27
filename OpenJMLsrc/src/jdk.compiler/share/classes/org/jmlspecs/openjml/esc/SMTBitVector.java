@@ -1009,7 +1009,7 @@ public class SMTBitVector extends JmlTreeScanner {
         if (tree.expr instanceof JCLiteral) {
             JCLiteral lit = (JCLiteral)tree.expr;
             if (lit.getValue() instanceof Number) {
-                if (tagr == TypeTag.DOUBLE || tagr == TypeTag.FLOAT || ((tagr == TypeTag.NONE || tagr == TypeTag.UNKNOWN) && tree.type.tsym == REAL)) {
+                if (tagr == TypeTag.DOUBLE || tagr == TypeTag.FLOAT || (tagr == TypeTag.NONE && tree.type.tsym == REAL)) {
                     double d = ((Number)lit.getValue()).doubleValue();
                     result = BV.NOT_INT;
                     return;

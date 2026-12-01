@@ -1724,7 +1724,7 @@ public class JmlEnter extends Enter {
 		// Attribute the permits clause (later phases need its symbols); the class's permitted list stays as is
 		for (JCExpression permitted : tree.permitting) {
 			Type pt = attr.attribBase(permitted, baseEnv, tree, false, false, false);
-			if (pt.hasTag(CLASS) && !sym.permitted.contains(pt.tsym)) {
+			if (pt.hasTag(CLASS) && !sym.isPermittedSubclass(pt.tsym)) {
 				utils.error(permitted, "jml.message", "Permitted subclass declared in .jml is not permitted by " + sym + ": " + pt);
 			}
 		}
@@ -1790,7 +1790,6 @@ public class JmlEnter extends Enter {
 		Env<AttrContext> localEnv = outer.dup(tree, outer.info.dup(baseScope));
 		localEnv.baseClause = true;
 		localEnv.outer = outer;
-		localEnv.info.isSelfCall = false;
 		return localEnv;
 	}
 

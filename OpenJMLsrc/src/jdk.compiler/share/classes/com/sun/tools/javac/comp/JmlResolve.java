@@ -365,7 +365,8 @@ public class JmlResolve extends Resolve {
     		return (Symbol.OperatorSymbol)lookupMethod(env, pos, syms.predefClass, currentResolutionContext,
     				new BasicLookupHelper(name, syms.predefClass.type, argtypes, null, MethodResolutionPhase.BOX) {
     			@Override
-    			Symbol doLookup(Env<AttrContext> env, MethodResolutionPhase phase) {
+    			Symbol lookup( // OPENJML - JDK 27: doLookup was merged into lookup
+    				Env<AttrContext> env, MethodResolutionPhase phase) {
     				return findMethod(env, site, name, argtypes, typeargtypes,
     						phase.isBoxingRequired(),
     						phase.isVarargsRequired());

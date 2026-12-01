@@ -403,6 +403,16 @@ public class JmlCompiler extends JavaCompiler {
         return out;
     }
  
+    /** The files parsed so far. Through JDK 21 a parsed file was recognized by the end-position table
+     * that the Log kept for it; JDK 27 stores end positions in the trees and has no such table. // OPENJML */
+    protected final java.util.Set<JavaFileObject> parsedFiles = new java.util.HashSet<>();
+
+    @Override
+    protected JCCompilationUnit parse(JavaFileObject filename, CharSequence content) {
+        parsedFiles.add(filename);
+        return super.parse(filename, content);
+    }
+
     /** Parse the given file */
     public JCTree.JCCompilationUnit parse(JavaFileObject filename) {
         if (inputFiles.contains(filename)) {
@@ -431,7 +441,6 @@ public class JmlCompiler extends JavaCompiler {
             }
             // This block of code is inlined (twice) from super.parse(filename) in order to avoid rereading the source file
             JmlCompilationUnit javaCU = (JmlCompilationUnit)parse(filename, charSeq);
-            if (javaCU.endPositions != null) log.setEndPosTable(filename, javaCU.endPositions);
             JmlCompilationUnit specCU = null;
             boolean specsRead = true;
             if (specFile != null && jmlOption) {
@@ -440,7 +449,6 @@ public class JmlCompiler extends JavaCompiler {
                 charSeq = readSource(specFile);
                 specsRead = charSeq != null;
                 specCU = (JmlCompilationUnit)parse(specFile, charSeq);
-                if (specCU.endPositions != null) log.setEndPosTable(specFile, specCU.endPositions);
                 javaCU.specsCompilationUnit = specCU;
                 specCU.specsCompilationUnit = specCU;
                 specCU.sourceCU = javaCU;
@@ -494,7 +502,7 @@ public class JmlCompiler extends JavaCompiler {
         if (specFile == null) return null;
 
         JmlCompilationUnit specCU = null;
-        if (log.getSource(specFile).getEndPosTable() != null) {
+        if (parsedFiles.contains(specFile)) {
             // An obscure situation in which the file has already been parsed, likely because there is an attempt to compile
             // a class that duplicates a binary class in a library, and consequently there are two class symbols for the "same"
             // class, but the same specs file is found for both of them.

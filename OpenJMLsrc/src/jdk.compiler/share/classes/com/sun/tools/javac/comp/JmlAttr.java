@@ -119,7 +119,6 @@ import com.sun.tools.javac.parser.JmlScanner;
 import com.sun.tools.javac.parser.JmlTokenizer;
 import com.sun.tools.javac.resources.CompilerProperties.Errors;
 import com.sun.tools.javac.resources.CompilerProperties.Fragments;
-import com.sun.tools.javac.tree.EndPosTable;
 import com.sun.tools.javac.tree.JCTree;
 import com.sun.tools.javac.tree.Pretty;
 import com.sun.tools.javac.tree.JCTree.*;
@@ -468,7 +467,7 @@ public class JmlAttr extends Attr implements IJmlVisitor {
             // thisSymbol is needed in some cases (e.g. in creating default specs) before attributing the whiole class
             Env<AttrContext> e = enter.getEnv(c);
             if (e != null && e.tree instanceof JmlClassDecl) {
-                Symbol thissym = thisSym(e.tree.pos(),e);
+                Symbol thissym = e.info.scope.findFirst(names._this); // OPENJML - JDK 27 removed Attr.thisSym; this is what its resolveSelf found in the class env
                 if (thissym instanceof VarSymbol) ((JmlClassDecl)e.tree).thisSymbol = (VarSymbol)thissym;
             }
 
@@ -2326,7 +2325,6 @@ public class JmlAttr extends Attr implements IJmlVisitor {
         Lint prevLint = chk.setLint(lint);
         MethodSymbol prevMethod = chk.setMethod(m);
         try {
-            deferredLintHandler.flush(tree.pos());
             chk.checkDeprecatedAnnotation(tree.pos(), m);
 
             // Create a new environment with local scope
@@ -2475,11 +2473,6 @@ public class JmlAttr extends Attr implements IJmlVisitor {
 //        }
         
         JavaFileObject prevSource = decl == null ? log.currentSourceFile() : log.useSource(decl.sourcefile);
-        EndPosTable endPosTable = null;
-        if (msp.specsEnv != null) {
-        	endPosTable = msp.specsEnv.toplevel.endPositions;
-            if (endPosTable == null) utils.error("jml.internal","Expected endPosTable to be non-null: " + log.currentSourceFile());
-        }
 
         try {
             JmlTree.Maker jmlMaker = (JmlTree.Maker)make;

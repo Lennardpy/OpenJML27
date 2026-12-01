@@ -180,7 +180,7 @@ public class JmlTokenizer extends JavadocTokenizer {
             nestedBlockComment = true;
         }
         
-        if (style == CommentStyle.JAVADOC) {
+        if (style == CommentStyle.JAVADOC_BLOCK || style == CommentStyle.JAVADOC_LINE) { // OPENJML - JDK 27 has two kinds of javadoc comments
             if (jml) {
                 log.error(pos, "jml.message", "Javadoc comments are not permitted within JML comments");
                 return null;

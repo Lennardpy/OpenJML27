@@ -240,7 +240,7 @@ public class JmlMemberEnter extends MemberEnter  {// implements IJmlVisitor {
         	}
             x: for (var t: specsDecl.defs) {
                 if (t instanceof JmlTree.JmlTypeClause tc) {
-                    annotate.annotateLater(tc.modifiers.annotations, env, env.enclClass.sym, tc.pos());
+                    annotate.annotateLater(tc.modifiers.annotations, env, env.enclClass.sym);
                 }
                 if (t instanceof JmlTree.JmlTypeClauseConditional tc) {
                     var nm = tc.identifier.name;
@@ -846,7 +846,7 @@ public class JmlMemberEnter extends MemberEnter  {// implements IJmlVisitor {
         mr.pos = modelVarDecl.pos;
         Utils.setJML(mr.mods);
         JavaFileObject p = log.useSource(modelVarDecl.sourcefile);
-        int endpos = modelVarDecl.getEndPosition(log.currentSource().getEndPosTable());
+        int endpos = modelVarDecl.getEndPosition();
         log.useSource(p);
         specs.addModifier(modelVarDecl.pos, endpos, Modifiers.MODEL, mr.mods);
         specs.addModifier(modelVarDecl.pos, endpos, Modifiers.PURE, mr.mods);
@@ -917,9 +917,9 @@ public class JmlMemberEnter extends MemberEnter  {// implements IJmlVisitor {
 //            if (chk.checkUnique(tree.pos(), m, enclScope)) {
 //                enclScope.enter(m);
 //            }
-            annotate.annotateLater(tree.mods.annotations, localEnv, mtemp, tree.pos()); // FIXME - is this the right position
+            annotate.annotateLater(tree.mods.annotations, localEnv, mtemp);
             if (tree.defaultValue != null)
-                annotate.annotateDefaultValueLater(tree.defaultValue, localEnv, mtemp, tree);
+                annotate.annotateDefaultValueLater(tree.defaultValue, localEnv, mtemp);
         }
 
         MethodSymbol match = null;
@@ -1191,7 +1191,7 @@ public class JmlMemberEnter extends MemberEnter  {// implements IJmlVisitor {
         if (env == null) {
             log.error("jml.internal","Unexpected NULL ENV in JmlMemberEnter.addAnnotations" + sym);
         }
-        annotate.annotateLater(mods.annotations, env, sym, mods.pos()); // FIXME - used to be annotateLaterConditional
+        annotate.annotateLater(mods.annotations, env, sym); // FIXME - used to be annotateLaterConditional
     }
 
     

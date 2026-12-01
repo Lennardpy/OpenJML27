@@ -44,7 +44,7 @@ public class DatatypeExt extends JmlExtension {
         @Override
         public JmlDatatypeDecl parse(JCModifiers xmods, String keyword,
                 IJmlClauseKind clauseKind, JmlParser parser) {
-            Comment dc = parser.token().comment(CommentStyle.JAVADOC);
+            Comment dc = parser.token().docComment();
             int pos = parser.token().pos;
             JCModifiers mods = parser.modifiersOpt(xmods);
             parser.nextToken();

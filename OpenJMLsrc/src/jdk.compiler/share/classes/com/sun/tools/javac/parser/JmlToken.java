@@ -53,7 +53,7 @@ public class JmlToken extends Token implements JCDiagnostic.DiagnosticPosition {
     public int getPreferredPosition() { return pos; }
     
     @Override
-    public int getEndPosition(com.sun.tools.javac.tree.EndPosTable t) { return endPos; }
+    public int getEndPosition() { return endPos; }
 
     /** Creates a JmlToken object, beginning a tpos and of length endPos-pos.
       */

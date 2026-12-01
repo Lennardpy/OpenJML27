@@ -86,7 +86,7 @@ public class JmlTree {
     	/** JCTree notes use TreeInfo.getEndPos to return start position, which does not work
     	 * correctly for most JMLTree nodes, so those implement their own, class dependent, getEndPosition
     	 */
-    	int getEndPosition(EndPosTable t);
+    	int getEndPosition();
     }
     
     public static interface IInJML extends IJmlTree{
@@ -437,8 +437,8 @@ public class JmlTree {
         public JmlVariableDecl VarDef(JCModifiers mods,
                 Name name,
                 /*@ nullable */ JCExpression vartype, // null if we are in a lambda expression
-                JCExpression init, boolean declaredUsingVar) {
-            JmlVariableDecl tree =  new JmlVariableDecl(mods,name,vartype,init,null, declaredUsingVar);
+                JCExpression init, JCVariableDecl.DeclKind declKind) { // OPENJML - JDK 27: DeclKind instead of boolean declaredUsingVar
+            JmlVariableDecl tree =  new JmlVariableDecl(mods,name,vartype,init,null, declKind);
             tree.pos = pos;
             if (vartype != null) tree.type = vartype.type; // attribute if the type is known
             tree.sourcefile = context == null ? null : Log.instance(context).currentSourceFile();
@@ -448,7 +448,7 @@ public class JmlTree {
 
         @Override
         public JCVariableDecl VarDef(JCModifiers mods, Name name, JCExpression vartype, JCExpression init) {
-            return VarDef(mods, name, vartype, init, false);
+            return VarDef(mods, name, vartype, init, JCVariableDecl.DeclKind.EXPLICIT);
         }
 
         /** Creates an expression for a JML type (such as \TYPE or \real or \bigint).*/
@@ -1549,8 +1549,8 @@ public class JmlTree {
         
         /** The constructor for the AST node - but use the factory to get new nodes, not this */
         protected JmlVariableDecl(JCModifiers mods, Name name,
-                /*@ nullable */ JCExpression vartype, JCExpression init, VarSymbol sym, boolean declaredUsingVar) {
-            super(mods, name, vartype, init, sym, declaredUsingVar);
+                /*@ nullable */ JCExpression vartype, JCExpression init, VarSymbol sym, JCVariableDecl.DeclKind declKind) {
+            super(mods, name, vartype, init, sym, declKind);
             specsDecl = null;
             fieldSpecs = null;
             sourcefile = null;
@@ -1558,7 +1558,7 @@ public class JmlTree {
         
         protected JmlVariableDecl(JCModifiers mods, Name name,
                 /*@ nullable */ JCExpression vartype, JCExpression init, VarSymbol sym) {
-            super(mods, name, vartype, init, sym, false);
+            super(mods, name, vartype, init, sym, JCVariableDecl.DeclKind.EXPLICIT);
         }
         
         protected JmlVariableDecl(JCModifiers mods,
@@ -1628,7 +1628,7 @@ public class JmlTree {
         // This should be overridden in derived classes, but if it is not, we get a 
         // stack overflow. So this implementation is defensive.
         @Override 
-        public int getEndPosition(EndPosTable endPosTable) {
+        public int getEndPosition() {
             return pos;
         }
         
@@ -1734,8 +1734,8 @@ public class JmlTree {
         }
     
         @Override
-        public int getEndPosition(EndPosTable table) {
-            return rhs.getEndPosition(table);
+        public int getEndPosition() {
+            return rhs.getEndPosition();
         }
     }
 
@@ -1778,8 +1778,8 @@ public class JmlTree {
         }
     
         @Override
-        public int getEndPosition(EndPosTable table) {
-            return conjuncts.last().getEndPosition(table);
+        public int getEndPosition() {
+            return conjuncts.last().getEndPosition();
         }
     }
 
@@ -2013,7 +2013,7 @@ public class JmlTree {
         }
 
         @Override
-        public int getEndPosition(EndPosTable table) {
+        public int getEndPosition() {
             return pos;  // FIXME - end position is not set apparently; also really want the end, not he begining
         }
         
@@ -3001,8 +3001,8 @@ public class JmlTree {
         }
         
         @Override 
-        public int getEndPosition(EndPosTable endPosTable) {
-            return value.getEndPosition(endPosTable);
+        public int getEndPosition() {
+            return value.getEndPosition();
         }
         
 
@@ -3050,8 +3050,8 @@ public class JmlTree {
     	}
     	
         @Override
-        public int getEndPosition(EndPosTable endPosTable) {
-            return hi == null ? pos : hi.getEndPosition(endPosTable);
+        public int getEndPosition() {
+            return hi == null ? pos : hi.getEndPosition();
         }
 
         @Override
@@ -3105,7 +3105,7 @@ public class JmlTree {
         }
         
         @Override
-        public int getEndPosition(EndPosTable endPosTable) {
+        public int getEndPosition() {
             return pos + kind.keyword().length();
         }
 
@@ -3256,9 +3256,9 @@ public class JmlTree {
         }
     
         @Override
-        public int getEndPosition(EndPosTable table) {
+        public int getEndPosition() {
             if (clauseType == endClause || statement == null) return pos; // FIXME - could be better
-            return statement.getEndPosition(table);
+            return statement.getEndPosition();
         }
         
         @Override
@@ -3314,7 +3314,7 @@ public class JmlTree {
         }
         
         @Override
-        public int getEndPosition(EndPosTable table) {
+        public int getEndPosition() {
             return pos;  
             // FIXME - end position is not set apparently; also really want the end, not he begining
         }
@@ -3433,8 +3433,8 @@ public class JmlTree {
         }
         
         @Override
-        public int getEndPosition(EndPosTable table) {
-            return optionalExpression != null ? optionalExpression.getEndPosition(table) : expression != null ? expression.getEndPosition(table) : this.pos;
+        public int getEndPosition() {
+            return optionalExpression != null ? optionalExpression.getEndPosition() : expression != null ? expression.getEndPosition() : this.pos;
         }
         
         @Override
@@ -3646,7 +3646,7 @@ public class JmlTree {
         }
         
         @Override
-        public int getEndPosition(EndPosTable table) {
+        public int getEndPosition() {
             return pos;  
             // FIXME - end position is not set apparently; also really want the end, not he begining
         }
@@ -3671,8 +3671,8 @@ public class JmlTree {
         }
         
         @Override 
-        public int getEndPosition(EndPosTable endPosTable) {
-            int p = endPosTable.getEndPos(this);
+        public int getEndPosition() {
+            int p = this.endpos; // OPENJML - JDK 27: end positions are stored in the tree
             if (p == Position.NOPOS) p = pos; // FIXMNE - this should never happen - ofrgot to set endpos
             return p;
         }
@@ -3811,7 +3811,7 @@ public class JmlTree {
         }
         
         @Override
-        public int getEndPosition(EndPosTable endPosTable) {
+        public int getEndPosition() {
             return pos + kind.keyword().length();
         }
 
@@ -4389,8 +4389,8 @@ public class JmlTree {
         }
         
         @Override
-        public int getEndPosition(EndPosTable table) {
-            return args.get(args.length()-1).getEndPosition(table); // rhs
+        public int getEndPosition() {
+            return args.get(args.length()-1).getEndPosition(); // rhs
         }        
     }
     
@@ -4425,8 +4425,8 @@ public class JmlTree {
         }
         
         @Override
-        public int getEndPosition(EndPosTable table) {
-            return args.get(3).getEndPosition(table); // rhs
+        public int getEndPosition() {
+            return args.get(3).getEndPosition(); // rhs
         }
     }
     

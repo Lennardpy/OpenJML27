@@ -33,6 +33,8 @@ DOCLINT += -Xdoclint:all/protected \
     '-Xdoclint/package:-com.sun.tools.*,-jdk.internal.*,sun.tools.serialver.resources.*'
 JAVAC_FLAGS += -XDstringConcat=inline -g
 JAVAC_FLAGS += --patch-module jdk.compiler=$(TOPDIR)/libs/jSMTLIB.jar
+# OPENJML: since JDK 23 '///' starts a (markdown) doc comment, so OpenJML's '////' commented-out code is reported as dangling
+DISABLED_WARNINGS_java += dangling-doc-comments
 CLEAN_FILES += $(wildcard \
     $(patsubst %, $(TOPDIR)/src/jdk.compiler/share/classes/%/*.properties, \
         sun/tools/serialver/resources))

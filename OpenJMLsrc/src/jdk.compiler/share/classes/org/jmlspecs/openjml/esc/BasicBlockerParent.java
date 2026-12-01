@@ -638,10 +638,9 @@ abstract public class BasicBlockerParent<T extends BlockParent<T>, P extends Bas
      * is part of log.currentSource(). No action happens if either argument is null.
      */
     public void copyEndPosition(/*@nullable*/ JCTree newnode, /*@nullable*/ JCTree srcnode) {
-        EndPosTable z = log.currentSource().getEndPosTable();
-        if (z != null && srcnode != null) { // srcnode can be null when processing a switch statement
-            int end = srcnode.getEndPosition(z);
-            if (end != Position.NOPOS) z.storeEnd(newnode, end);
+        if (newnode != null && srcnode != null) { // srcnode can be null when processing a switch statement
+            int end = srcnode.getEndPosition(); // OPENJML - JDK 27: end positions are stored in the trees
+            if (end != Position.NOPOS) newnode.endpos = end;
         }
     }
     

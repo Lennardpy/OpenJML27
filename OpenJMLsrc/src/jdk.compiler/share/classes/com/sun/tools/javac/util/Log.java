@@ -505,13 +505,11 @@ public class Log extends AbstractLog {
         this.MaxErrors = getDefaultMaxErrors();
         this.MaxWarnings = getDefaultMaxWarnings();
         this.diagFormatter = new BasicDiagnosticFormatter(messages);
-        this.context = context; // OPENJML
 
         // Once Options is ready, complete the initialization
         options.whenReady(this::initOptions);
     }
     // where
-        private Context context; // OPENJML
         private void initOptions(Options options) {
             this.dumpOnError = options.isSet(DOE);
             this.promptOnError = options.isSet(PROMPT);

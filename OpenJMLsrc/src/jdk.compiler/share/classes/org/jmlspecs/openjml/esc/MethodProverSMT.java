@@ -1158,12 +1158,12 @@ public class MethodProverSMT {
                         } else if (origStat instanceof JCSwitch) {
                             toTrace = ((JCSwitch)origStat).getExpression();
                             sp = toTrace.getStartPosition();
-                            ep = toTrace.getEndPosition(log.currentSource().getEndPosTable());
+                            ep = toTrace.getEndPosition();
                         } else if (origStat instanceof JCCase) {
                             toTrace = ((JCCase)origStat).getBody();
                             sp = origStat.getStartPosition();
                             // 8 is the length of "default:"
-                            ep = toTrace == null ? sp + 8 : toTrace.getEndPosition(log.currentSource().getEndPosTable());
+                            ep = toTrace == null ? sp + 8 : toTrace.getEndPosition();
                         } else if (origStat instanceof JCSynchronized) {
                             toTrace = ((JCSynchronized)origStat).getExpression();
                         } else if (origStat instanceof JmlForLoop) {
@@ -1179,15 +1179,15 @@ public class MethodProverSMT {
                         } else if (origStat instanceof JmlDoWhileLoop) {
                             JmlDoWhileLoop s = (JmlDoWhileLoop)origStat;
                             sp = s.getCondition().getStartPosition();
-                            ep = s.getCondition().getEndPosition(log.currentSource().getEndPosTable());
+                            ep = s.getCondition().getEndPosition();
 //                        } else if (origStat instanceof JmlEnhancedForLoop) {
 //                            JmlEnhancedForLoop s = (JmlEnhancedForLoop)origStat;
 //                            sp = s.getCondition().getStartPosition();
-//                            ep = s.getCondition().getEndPosition(log.currentSource().getEndPosTable());
+//                            ep = s.getCondition().getEndPosition();
                         } else if (origStat instanceof JmlVariableDecl) {
                             JmlVariableDecl s = (JmlVariableDecl)origStat;
                             sp = s.getStartPosition();
-                            ep = s.getEndPosition(log.currentSource().getEndPosTable());
+                            ep = s.getEndPosition();
                             toTrace = s.ident;
                             tracer.appendln(loc + " \t" + comment);
                             if (toTrace != null && showSubexpressions) tracer.trace(s.init);
@@ -1205,7 +1205,7 @@ public class MethodProverSMT {
                         }
                         if (toTrace != null && sp == -2) {
                             sp = toTrace.getStartPosition();
-                            ep = toTrace.getEndPosition(log.currentSource().getEndPosTable());
+                            ep = toTrace.getEndPosition();
                             val = info.cemap.get(toTrace);
                             spanType = val == null ? Span.NORMAL : val.equals("true") ? Span.TRUE : Span.FALSE;
                         }
@@ -1304,7 +1304,7 @@ public class MethodProverSMT {
                         }
                         
                         if (JmlOption.SHOW.includes(context, "translated", "all")) log.getWriter(WriterKind.NOTICE).println("Failed assert: " + e.toString());
-                        int epos = assertStat.getEndPosition(log.currentSource().getEndPosTable());
+                        int epos = assertStat.getEndPosition();
                         String loc;
 //                        if (epos == Position.NOPOS || pos != assertStat.pos) {
 //                            utils.warning(assertStat.source,pos,"esc.assertion.invalid",label,associatedLocation,utils.methodName(info.decl.sym),extra); //$NON-NLS-1$
@@ -1345,7 +1345,7 @@ public class MethodProverSMT {
                                     JavaFileObject methodSource = ((JmlMethodDecl)info.decl).sourcefile;
                                     if (terminationPos == info.decl.pos) {
                                     	JavaFileObject pp = log.useSource(methodSource);
-                                    	p = info.decl.getEndPosition(log.currentSource().getEndPosTable());
+                                    	p = info.decl.getEndPosition();
                                     	log.useSource(pp);
                                     }
                                     JavaFileObject prevv = log.useSource(methodSource);
@@ -1541,12 +1541,12 @@ public class MethodProverSMT {
                     } else if (origStat instanceof JCSwitch) {
                         toTrace = ((JCSwitch)origStat).getExpression();
                         sp = toTrace.getStartPosition();
-                        ep = toTrace.getEndPosition(log.currentSource().getEndPosTable());
+                        ep = toTrace.getEndPosition();
                     } else if (origStat instanceof JCCase) {
                         toTrace = ((JCCase)origStat).getBody();
                         sp = origStat.getStartPosition();
                         // 8 is the length of "default:"
-                        ep = toTrace == null ? sp + 8 : toTrace.getEndPosition(log.currentSource().getEndPosTable());
+                        ep = toTrace == null ? sp + 8 : toTrace.getEndPosition();
                     } else if (origStat instanceof JCSynchronized) {
                         toTrace = ((JCSynchronized)origStat).getExpression();
                     } else if (origStat instanceof JmlForLoop) {
@@ -1562,15 +1562,15 @@ public class MethodProverSMT {
                     } else if (origStat instanceof JmlDoWhileLoop) {
                         JmlDoWhileLoop s = (JmlDoWhileLoop)origStat;
                         sp = s.getCondition().getStartPosition();
-                        ep = s.getCondition().getEndPosition(log.currentSource().getEndPosTable());
+                        ep = s.getCondition().getEndPosition();
 //                    } else if (origStat instanceof JmlEnhancedForLoop) {
 //                        JmlEnhancedForLoop s = (JmlEnhancedForLoop)origStat;
 //                        sp = s.getCondition().getStartPosition();
-//                        ep = s.getCondition().getEndPosition(log.currentSource().getEndPosTable());
+//                        ep = s.getCondition().getEndPosition();
                     } else if (origStat instanceof JmlVariableDecl) {
                         JmlVariableDecl s = (JmlVariableDecl)origStat;
                         sp = s.getStartPosition();
-                        ep = s.getEndPosition(log.currentSource().getEndPosTable());
+                        ep = s.getEndPosition();
                         toTrace = s.ident;
                         tracer.appendln(loc + " \t" + comment);
                         if (toTrace != null && showSubexpressions) tracer.trace(s.init);
@@ -1583,7 +1583,7 @@ public class MethodProverSMT {
                     }
                     if (toTrace != null && sp == -2) {
                         sp = toTrace.getStartPosition();
-                        ep = toTrace.getEndPosition(log.currentSource().getEndPosTable());
+                        ep = toTrace.getEndPosition();
                         val = info.cemap.get(toTrace);
                         spanType = val == null ? Span.NORMAL : val.equals("true") ? Span.TRUE : Span.FALSE;
                     }
@@ -1678,7 +1678,7 @@ public class MethodProverSMT {
                     }
                     
                     if (JmlOption.SHOW.includes(context, "translated", "all")) log.getWriter(WriterKind.NOTICE).println("Failed assert: " + e.toString());
-                    int epos = assertStat.getEndPosition(log.currentSource().getEndPosTable());
+                    int epos = assertStat.getEndPosition();
                     String loc;
                     if (epos == Position.NOPOS || pos != assertStat.pos) {
                     	utils.verify(pos,"esc.assertion.invalid",label,associatedLocation,utils.methodName(info.decl.sym),extra); //$NON-NLS-1$
@@ -1712,7 +1712,7 @@ public class MethodProverSMT {
                                 JavaFileObject methodSource = ((JmlMethodDecl)info.decl).sourcefile;
                                 if (terminationPos == info.decl.pos) {
                                 	JavaFileObject pr = log.useSource(methodSource);
-                                	p = info.decl.getEndPosition(log.currentSource().getEndPosTable());
+                                	p = info.decl.getEndPosition();
                                 	log.useSource(pr);
                                 }
                                 JavaFileObject prevv = log.useSource(methodSource);

@@ -58,15 +58,14 @@ public class JmlFactory extends ParserFactory {
     // @ requires S != null;
     // @ ensures this.S != null && this.context != null;
     // @ ensures this.names != null && this.jmlF != null;
-    @Override
-    public JmlParser newParser(CharSequence input, boolean keepDocComments, boolean genEndPos, boolean keepLineMap) {
-        return newParser(input, keepDocComments, genEndPos, keepLineMap, false,
+    @Override // OPENJML - JDK 27: the arguments are (input, keepDocComments, keepLineMap, parseModuleInfo); end positions are always kept
+    public JmlParser newParser(CharSequence input, boolean keepDocComments, boolean keepLineMap, boolean parseModuleInfo) {
+        return newParser(input, keepDocComments, true, keepLineMap, parseModuleInfo,
                 false); // The last argument says that the parser begins outside a JML comment
     }
 
-    @Override
     public JmlParser newParser(CharSequence input, boolean keepDocComments,
-            boolean genEndPos, boolean keepLineMap, boolean parseModuleInfo) {
+            boolean genEndPos, boolean keepLineMap, boolean parseModuleInfo) { // OPENJML - genEndPos is ignored (JDK 27)
         return newParser(input, keepDocComments, genEndPos, keepLineMap, parseModuleInfo,
                 false); // The last argument says that the parser begins outside a JML comment
     }

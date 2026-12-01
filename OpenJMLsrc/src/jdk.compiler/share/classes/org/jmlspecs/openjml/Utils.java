@@ -69,7 +69,6 @@ import com.sun.tools.javac.parser.JmlParser;
 import com.sun.tools.javac.parser.JmlScanner;
 import com.sun.tools.javac.parser.JmlToken;
 import com.sun.tools.javac.parser.JmlTokenizer;
-import com.sun.tools.javac.tree.EndPosTable;
 import com.sun.tools.javac.tree.JCTree;
 import com.sun.tools.javac.tree.JCTree.JCAnnotation;
 import com.sun.tools.javac.tree.JCTree.JCClassDecl;
@@ -2016,11 +2015,11 @@ public class Utils {
                 // FIXME - need some explanation -- there seems to be two formatters, one in Log and one in JCDiagnostic.Factory -- which one matters when?
                 log().setDiagnosticFormatter(verifyDiagnosticFormatter);
                 var df2 = JCDiagnostic.Factory.instance(context).setFormatter(verifyDiagnosticFormatter);
-                log().mandatoryWarning(pos, JCDiagnostic.Factory.instance(context).warningKey(key, args));
+                log().warning(JCDiagnostic.DiagnosticFlag.MANDATORY, pos, JCDiagnostic.Factory.instance(context).warningKey(key, args));
                 log().setDiagnosticFormatter(df);
                 JCDiagnostic.Factory.instance(context).setFormatter(df2);
             } else {
-                log().mandatoryWarning(pos, JCDiagnostic.Factory.instance(context).warningKey(key, args));
+                log().warning(JCDiagnostic.DiagnosticFlag.MANDATORY, pos, JCDiagnostic.Factory.instance(context).warningKey(key, args));
             }
         }
         if (useVerify) {
@@ -2052,7 +2051,7 @@ public class Utils {
     }
 
     public void note(int pos, String key, Object... args) {
-        log.note(pos==Position.NOPOS?null:new SimpleDiagnosticPosition(pos), new JCDiagnostic.Note("compiler", key, args));
+        log.note(pos==Position.NOPOS?null:new SimpleDiagnosticPosition(pos), new JCDiagnostic.Note(null, "compiler", key, args));
     }
 
     public void note(JavaFileObject source, DiagnosticPosition pos, String key, Object ... args) {
@@ -2105,7 +2104,7 @@ public class Utils {
         }
 
         @Override
-        public int getEndPosition(EndPosTable endPosTable) {
+        public int getEndPosition() {
             return end;// FIXME
         }
         

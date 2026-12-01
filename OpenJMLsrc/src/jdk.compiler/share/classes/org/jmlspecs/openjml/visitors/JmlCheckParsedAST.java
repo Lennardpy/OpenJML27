@@ -6,7 +6,6 @@ import org.jmlspecs.openjml.JmlTree;
 import com.sun.tools.javac.tree.JCTree;
 import com.sun.tools.javac.util.Context;
 import com.sun.tools.javac.util.Log;
-import com.sun.tools.javac.tree.EndPosTable;
 import javax.tools.JavaFileObject;
 import org.jmlspecs.openjml.Utils;
 import com.sun.tools.javac.util.JCDiagnostic.DiagnosticPosition;
@@ -26,7 +25,6 @@ public class JmlCheckParsedAST extends JmlTreeScanner {
     JmlCompilationUnit toplevel;
     int positionSoFar = 0; // tracks position of nodes from beginning to end of source file
     JavaFileObject sourcefile;
-    EndPosTable endPosTable;
     boolean ok = true;
     
     public static boolean check(Context context, JmlCompilationUnit cu, JavaFileObject file) {
@@ -35,8 +33,6 @@ public class JmlCheckParsedAST extends JmlTreeScanner {
         try {
             var visitor = new JmlCheckParsedAST(context);
             visitor.scanMode = JmlTreeScanner.AST_JAVA_MODE;
-            visitor.check(cu.endPositions != null); // Check this now as endPosTable is needed in every node
-            visitor.endPosTable = cu.endPositions;
             visitor.sourcefile = file;
             visitor.toplevel = cu;
             visitor.scan(cu);
@@ -67,7 +63,7 @@ public class JmlCheckParsedAST extends JmlTreeScanner {
         if (t == null) return;
         int spos = t.getStartPosition();
         int ppos = t.getPreferredPosition();
-        int epos = t.getEndPosition(endPosTable);
+        int epos = t.getEndPosition();
 //        if (spos != com.sun.tools.javac.util.Position.NOPOS) { // FIXME - remove when we have cleaned out all NOPOS
 //            if (!(positionSoFar <= spos) || !(spos <= ppos) || !(ppos <= epos)) System.out.println("POSA " + positionSoFar + " " + spos + " " + ppos + " " + epos + " " + t.getClass() + " " + t + " " + parent.getClass() + " " + parent + " " + System.identityHashCode(t));
 //            check(positionSoFar <= spos);

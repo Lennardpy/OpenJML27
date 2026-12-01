@@ -6936,7 +6936,7 @@ public class JmlAssertionAdder extends JmlTreeScanner {
 			List<JCTree> defs = convert(that.defs);
 			JmlCompilationUnit n = M.at(that).TopLevel(defs);
 			n.docComments = that.docComments; // FIXME: need to translate map
-			n.endPositions = that.endPositions; // FIXME: need to convert map?
+			// OPENJML - JDK 27: end positions are stored in the trees, not in a per-compilation-unit table
 			// n.flags = that.flags;
 			n.pid = jcu.pid;
 			n.lineMap = that.lineMap;
@@ -8840,7 +8840,7 @@ public class JmlAssertionAdder extends JmlTreeScanner {
 //            JCExpression expr = convertExpr(that.getExpression());
 //            JCIdent id = treeutils.makeIdent(that.pos,exceptionSym);
 //            addStat( treeutils.makeAssignStat(that.pos,id,expr) );
-//            JCExpression e = treeutils.makeNeqObject(that.expr.pos, expr, treeutils.makeNullLiteral(that.expr.getEndPosition(log.currentSource().getEndPosTable())));
+//            JCExpression e = treeutils.makeNeqObject(that.expr.pos, expr, treeutils.makeNullLiteral(that.expr.getEndPosition()));
 //            if (javaChecks) addAssert(e, Label.POSSIBLY_NULL_VALUE, e);
 //            result = addStat(M.at(that).Throw(expr).setType(that.type));
 
@@ -8851,7 +8851,7 @@ public class JmlAssertionAdder extends JmlTreeScanner {
 			// assert expr != null;
 			if (!(that.expr instanceof JCNewClass)) {
 				JCExpression e = treeutils.makeNeqObject(that.expr.pos, exceptionExpr,
-						treeutils.makeNullLiteral(that.expr.getEndPosition(log.currentSource().getEndPosTable())));
+						treeutils.makeNullLiteral(that.expr.getEndPosition()));
 				addJavaCheck(that.expr, e, Label.POSSIBLY_NULL_VALUE, Label.POSSIBLY_NULL_VALUE,
 						"java.lang.NullPointerException");
 			}
@@ -8872,7 +8872,7 @@ public class JmlAssertionAdder extends JmlTreeScanner {
 				// assert expr != null;
 				if (!(that.expr instanceof JCNewClass)) {
 					JCExpression e = treeutils.makeNeqObject(that.expr.pos, exceptionExpr,
-							treeutils.makeNullLiteral(that.expr.getEndPosition(log.currentSource().getEndPosTable())));
+							treeutils.makeNullLiteral(that.expr.getEndPosition()));
 					addJavaCheck(that.expr, e, Label.POSSIBLY_NULL_VALUE, Label.POSSIBLY_NULL_VALUE,
 							"java.lang.NullPointerException");
 				}
@@ -13282,9 +13282,9 @@ public class JmlAssertionAdder extends JmlTreeScanner {
 						pathMap.put(nex, c);
 						saveMapping(nex, nexceptionId);
 //                        log.noticeWriter.println("POSs " + nexceptionId.getStartPosition()
-//                                   + " " + nexceptionId.getEndPosition(log.currentSource().getEndPosTable())
+//                                   + " " + nexceptionId.getEndPosition()
 //                                   + " " + nex.getStartPosition()
-//                                   + " " + nex.getEndPosition(log.currentSource().getEndPosTable()));
+//                                   + " " + nex.getEndPosition());
 					}
 					JCBinary ch = treeutils.makeEqObject(that.pos, nexceptionId, treeutils.nullLit);
 					JCBlock exsuresBlock = M.at(that).Block(0, exsuresStatsOuter.toList());
@@ -19649,7 +19649,7 @@ public class JmlAssertionAdder extends JmlTreeScanner {
 //        List<JCTree> defs = convert(that.defs);
 //        JmlCompilationUnit n = M.at(that).TopLevel(defs);
 //        n.docComments = that.docComments; // FIXME: need to translate map
-//        n.endPositions = that.endPositions; // FIXME: need to convert map?
+//        // OPENJML - JDK 27: end positions are stored in the trees, not in a per-compilation-unit table
 ////        n.flags = that.flags;
 //        n.mode = that.mode;
 //        n.lineMap = that.lineMap;
@@ -24061,7 +24061,7 @@ public class JmlAssertionAdder extends JmlTreeScanner {
     }
     
     public DiagnosticPosition endpos(JCTree p) {
-        return new JCDiagnostic.SimpleDiagnosticPosition(p.getEndPosition(log.currentSource().getEndPosTable())-1);
+        return new JCDiagnostic.SimpleDiagnosticPosition(p.getEndPosition()-1);
     }
 
 	// OK
@@ -26929,8 +26929,7 @@ public class JmlAssertionAdder extends JmlTreeScanner {
                 }
 
                 @Override
-                public java.util.List<JmlStatementExpr> visitStringTemplate(StringTemplateTree node, Void p) {
-                       // TODO
+                public java.util.List<JmlStatementExpr> visitVarType(VarTypeTree node, Void p) { // OPENJML - JDK 27; String templates were removed
                        return null;
                 }
 

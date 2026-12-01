@@ -145,11 +145,6 @@ public class JmlParser extends JavacParser {
         return token.endPos;
     }
     
-    /** Just to make the value public */
-    public AbstractEndPosTable endPosTable() {
-    	return endPosTable; 
-    }
-    
     public boolean isJavaModifier(Token token) {
         switch (token.kind) {
         case PRIVATE     : 
@@ -349,7 +344,7 @@ public class JmlParser extends JavacParser {
         if (t != null) {
         	((JmlImport) t).isModel = modelImport;
         	if (modelImport && !importIsInJml) {
-        		utils.error(p, t.getEndPosition(endPosTable), "jml.illformed.model.import");
+        		utils.error(p, t.getEndPosition(), "jml.illformed.model.import");
         	}
         }
         acceptEndJML();
@@ -595,7 +590,8 @@ public class JmlParser extends JavacParser {
         }
     }
     
-    protected List<JCStatement> localVariableDeclarations(JCModifiers mods, JCExpression type)  {
+    @Override
+    protected List<JCStatement> localVariableDeclarations(JCModifiers mods, JCExpression type, Comment dc)  { // OPENJML - JDK 27 added dc
         //if (type instanceof JCTree.JCArrayTypeTree atype) {
             // Need to move type annotations to the type
             JCTree elemType = TreeInfo.innermostType(type, true);
@@ -626,7 +622,7 @@ public class JmlParser extends JavacParser {
             }
             //System.out.println("AFTER " + mods + " :: " + type);
         //}
-        return super.localVariableDeclarations(mods, type);
+        return super.localVariableDeclarations(mods, type, dc);
     }
     
     void removeTypeAnnotationModifiers(JmlModifiers jmods) {
@@ -1031,7 +1027,7 @@ public class JmlParser extends JavacParser {
             	}
             	if (anyext instanceof ModifierKind) {
             		// MAINTENCE: Copied from JavacParser.blockStatement, FINAL case
-            		Comment dc = token.comment(CommentStyle.JAVADOC);
+            		Comment dc = token.docComment();
             		JCModifiers mods = modifiersOpt();
             		if (token.kind == INTERFACE ||
             				token.kind == CLASS ||
@@ -1167,7 +1163,7 @@ public class JmlParser extends JavacParser {
      *            the PrintStream on which to write the output
      */
     void printTree(JCTree t, PrintStream out) {
-        new JmlDebugTreePrinter(out, endPosTable).scan(t);
+        new JmlDebugTreePrinter(out).scan(t);
     }
 
     /**
@@ -1276,7 +1272,7 @@ public class JmlParser extends JavacParser {
             currentVariableDecl = null;
             currentVariableDecls = List.nil();
 
-            Comment dc = token.comment(CommentStyle.JAVADOC);
+            Comment dc = token.docComment();
 
             // Get any modifiers (legal or not)
             mods = modifiersOpt(mods);
@@ -2452,7 +2448,7 @@ public class JmlParser extends JavacParser {
             }
             nextToken();
         }
-        int endp = mods.pos != Position.NOPOS ? S.prevToken().endPos: partial != null ? endPosTable.getEndPos(partial) : Position.NOPOS;
+        int endp = mods.pos != Position.NOPOS ? S.prevToken().endPos: partial != null ? TreeInfo.getEndPos(partial) : Position.NOPOS;
         storeEnd(mods, endp);
         return mods;
     }
@@ -3197,7 +3193,7 @@ public class JmlParser extends JavacParser {
                                             JCAnnotation typeAnno = F.at(decl.pos)
                                                                      .TypeAnnotation(decl.annotationType,
                                                                                       decl.args);
-                                            endPosTable.replaceTree(decl, typeAnno);
+                                            typeAnno.endpos = decl.endpos; // OPENJML - as in JavacParser of JDK 27
                                             return typeAnno;
                                         });
                             type = insertAnnotationsToMostInner(type, typeAnnos, false);
@@ -3416,8 +3412,8 @@ public class JmlParser extends JavacParser {
     }
 
     // Just to make the visibility public
-    public void storeEnd(JCTree tree, int endpos) {
-       super.storeEnd(tree, endpos);
+    public <T extends JCTree> T storeEnd(T tree, int endpos) {
+       return super.storeEnd(tree, endpos);
     }
 
     // Just to make the visibility public

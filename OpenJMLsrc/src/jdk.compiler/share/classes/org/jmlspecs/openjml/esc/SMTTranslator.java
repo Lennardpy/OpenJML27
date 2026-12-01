@@ -1922,7 +1922,7 @@ public class SMTTranslator extends JmlTreeScanner {
                 var sort = sortSymbol(t);
                 return sort;
         	}
-        } else if (tag == TypeTag.NONE || tag == TypeTag.UNKNOWN){
+        } else if (tag == TypeTag.NONE){
             return refSort; // FIXME - just something
 
         } else if (t instanceof BasicBlocker2.Array2Type) {
@@ -3083,7 +3083,7 @@ public class SMTTranslator extends JmlTreeScanner {
                     result = fpr.literal(tagr == TypeTag.FLOAT ? (fromFP ? n.floatValue() : (float)n.longValue()) : (fromFP ? n.doubleValue() : (double)n.longValue()));
                     return;
                 }
-                if (tagr == TypeTag.DOUBLE || tagr == TypeTag.FLOAT || ((tagr == TypeTag.NONE || tagr == TypeTag.UNKNOWN) && tree.type.tsym == REAL)) {
+                if (tagr == TypeTag.DOUBLE || tagr == TypeTag.FLOAT || (tagr == TypeTag.NONE && tree.type.tsym == REAL)) {
                     double d = ((Number)lit.getValue()).doubleValue();
                     result = makeRealValue(d);
                     return;

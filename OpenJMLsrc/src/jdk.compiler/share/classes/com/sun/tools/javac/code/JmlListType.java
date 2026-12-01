@@ -17,7 +17,7 @@ public class JmlListType extends Type {
     @Override
     public TypeTag getTag() {
         // TODO Auto-generated method stub
-        return TypeTag.UNKNOWN;
+        return TypeTag.NONE; // OPENJML - JDK 27 has no UNKNOWN tag
     }
     
     @Override

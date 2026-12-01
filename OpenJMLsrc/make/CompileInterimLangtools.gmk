@@ -133,6 +133,8 @@ define SetupInterimModule
 endef
 
 jdk.compiler_EXTRA_JAVAC_FLAGS := --patch-module jdk.compiler.interim=$(TOPDIR)/libs/jSMTLIB.jar
+# OPENJML: since JDK 23 '///' starts a (markdown) doc comment, so OpenJML's '////' commented-out code is reported as dangling
+jdk.compiler_EXTRA_JAVAC_FLAGS += -Xlint:-dangling-doc-comments
 
 $(foreach m, $(INTERIM_LANGTOOLS_BASE_MODULES), \
   $(eval $(call SetupInterimModule,$m)) \
