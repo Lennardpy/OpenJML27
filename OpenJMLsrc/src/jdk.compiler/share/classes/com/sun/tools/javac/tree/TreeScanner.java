@@ -420,6 +420,12 @@ public class TreeScanner extends Visitor {
     }
 
     public void visitTree(JCTree tree) {
+        // OPENJML - javac's own scanners (e.g. Check.SuperThisChecker, new in JDK 22+) also meet JML nodes;
+        // scan the arguments of JML-only expressions such as \old(...) and skip other JML nodes
+        if (org.jmlspecs.openjml.Utils.isJML()) {
+            if (tree instanceof JCMethodInvocation app) scan(app.args);
+            return;
+        }
         Assert.error();
     }
 }

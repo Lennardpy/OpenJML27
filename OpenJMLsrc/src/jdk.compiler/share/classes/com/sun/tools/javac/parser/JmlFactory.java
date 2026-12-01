@@ -91,7 +91,7 @@ public class JmlFactory extends ParserFactory {
             boolean genEndPos, boolean keepLineMap, boolean parseModuleInfo, boolean enableJml) {
         JmlScanner lexer = (JmlScanner) scannerFactory.newScanner(input, keepDocComments);
         lexer.setJml(enableJml);
-        JmlParser p = new JmlParser(this, lexer, keepDocComments);
+        JmlParser p = new JmlParser(this, lexer, keepDocComments, parseModuleInfo);
         p.names = Names.instance(context);
         p.context = context;
         p.utils = Utils.instance(context);

@@ -24,7 +24,7 @@ public class typechecking extends TCBase {
     /** Test a particular error*/
     @Test public void testSomeJavaBrace() {
         helpTCText(null, " class A {} }"
-        ,"/TEST.java:1: error: class, interface, enum, or record expected",13,12,12,12 // FIXME - end position may not be useful - should be 13?
+        ,"/TEST.java:1: error: class, interface, annotation type, enum, record, method or field expected",13,12,12,12 // JDK 27 message (implicit classes); FIXME - end position may not be useful - should be 13?
         );
     }
 

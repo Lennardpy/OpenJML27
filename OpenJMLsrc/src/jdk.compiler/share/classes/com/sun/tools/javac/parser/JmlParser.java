@@ -116,8 +116,8 @@ public class JmlParser extends JavacParser {
      *            whether to keep javadoc comments
      */
     @SuppressWarnings("this-escape")
-    protected JmlParser(ParserFactory fac, JmlScanner S, boolean keepDocComments) {
-        super(fac, S, keepDocComments, true, true); // true = keepLineMap, keepEndPositions
+    protected JmlParser(ParserFactory fac, JmlScanner S, boolean keepDocComments, boolean parseModuleInfo) {
+        super(fac, S, keepDocComments, true, parseModuleInfo); // true = keepLineMap; JDK 27: the last argument is parseModuleInfo
         if (!(F instanceof JmlTree.Maker)) {
             utils.error("jml.internal",
                     "F expected to be a JmlTree.Maker in JmlParser");
