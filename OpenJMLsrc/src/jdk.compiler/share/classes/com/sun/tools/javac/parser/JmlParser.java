@@ -3413,6 +3413,7 @@ public class JmlParser extends JavacParser {
 
     // Just to make the visibility public
     public <T extends JCTree> T storeEnd(T tree, int endpos) {
+       if (tree == null) return null; // OPENJML - JDK 21's end-position table accepted a null tree (after a JML parse error)
        return super.storeEnd(tree, endpos);
     }
 

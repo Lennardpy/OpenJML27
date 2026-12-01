@@ -627,7 +627,7 @@ public class escoption extends EscBase {
     public void stringDefault() {
         expectedExit = 0;
         addOptions("--check","--show");
-        helpEsc("tt.TestJava", "package tt; public "
+        helpEsc("tt.TestJava", "package tt; " // JDK 27 javac rejects the former fragment "package tt; public "
         );
         org.junit.Assert.assertEquals("",output());
         org.junit.Assert.assertTrue(errorOutput().isEmpty());

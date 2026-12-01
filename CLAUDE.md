@@ -7,20 +7,20 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Claude must never run 'git push' without an explicit request in that turn.
 
 Claude may commit on a feature or fix branch, at a clear WIP accomplishment or a needed fall-back point.
-Commits or merges to 'dev-21', and especially to 'master-21', happen only on explicit request.
+Commits or merges to 'main' (this fork's default branch; upstream uses 'dev-21' and 'master-21') happen only on explicit request.
 
 Claude must never run 'git' commands that discard or overwrite uncommitted work (e.g. 'reset --hard',
 'checkout -- <file>', 'clean', 'stash drop') without explicit permission.
 
-Push Specs before OpenJML: a push to 'dev-21' or 'master-21' starts CI, which builds both from that branch.
+Push Specs before OpenJML: a push to 'main' starts CI, which builds OpenJML from 'main' and the Specs from this repository's 'specs' branch.
 The pre-push hook 'tools/git-hooks/pre-push' enforces this (enabled by 'make openjml', which sets
 'core.hooksPath'); it only warns for other branches.
 
 ## Project Overview
 
-OpenJML is a tool for Java that processes JML (Java Modeling Language) specifications embedded in Java source code. It extends OpenJDK 21 (jdk-21-ga branch) by adding JML parsing, type-checking, static checking (ESC via SMT solvers), and runtime assertion checking (RAC).
+OpenJML is a tool for Java that processes JML (Java Modeling Language) specifications embedded in Java source code. This fork (OpenJML27) extends OpenJDK 27 (jdk-27-ga; vendor branch 'vendor-27-ga') by adding JML parsing, type-checking, static checking (ESC via SMT solvers), and runtime assertion checking (RAC).
 
-The project requires several **sibling repositories** cloned under a common parent directory (e.g., `~/projects/OpenJML21/`):
+The project requires several **sibling repositories** cloned under a common parent directory (e.g., `~/projects/OpenJML27/`):
 - `OpenJML/` — this repo (contains `OpenJMLsrc/`, `OpenJMLTest/`, `OpenJMLlsp/`, `OpenJMLUI/`, `OpenJMLFeature/`, `OpenJMLUpdateSite/`, `OpenJMLGUITests/`)
 - `JMLAnnotations/` — JML annotation types
 - `Specs/` — JML specifications for the Java standard library
@@ -32,7 +32,7 @@ The project requires several **sibling repositories** cloned under a common pare
 
 ```
 OpenJML/
-  OpenJMLsrc/       # Modified OpenJDK 21 source (the main compiler/tool source)
+  OpenJMLsrc/       # Modified OpenJDK 27 source (the main compiler/tool source)
     src/
       java.base/    # Contains org.jmlspecs.annotation.* and org.jmlspecs.runtime.*
       jdk.compiler/ # Contains all OpenJML additions to the compiler
