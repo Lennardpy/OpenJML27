@@ -282,6 +282,12 @@ public /*@ pure @*/ final
       @*/
     public int hashCode();
 
+    /*@ public normal_behavior
+      @     ensures \result == \java_math((int)(value^(value>>>32))) ;
+      @*/
+    //@ pure
+    public static int hashCode(long value); // used by Instant.hashCode and Duration.hashCode since JDK 22
+
     /*-RAC@ 
       @   public normal_behavior
       @     requires i != null && ii != null;
