@@ -7294,6 +7294,7 @@ public class JmlAssertionAdder extends JmlTreeScanner {
 //            JCStatement stat = M.JmlLabeledStatement(breakName, null, bl);
 //            bl = M.at(that).Block(0L, List.<JCStatement>of(stat));
 			JmlLambda lam = M.Lambda(that.params, body);
+			lam.owner = that.owner; // OPENJML - JDK 23+: LambdaToMethod needs the owner set by Attr
 			lam.sourceLocation = ((JmlLambda) that).sourceLocation;
 			lam.literal = id;
 			result = eresult = lam;
@@ -7405,6 +7406,7 @@ public class JmlAssertionAdder extends JmlTreeScanner {
 		JCTree.JCMemberReference mref = M.Reference(that.mode, that.name, expr, that.typeargs);
 		mref.type = that.type;
 		mref.sym = that.sym;
+		mref.owner = that.owner; // OPENJML - JDK 23+: LambdaToMethod needs the owner set by Attr
 		result = eresult = mref;
 	}
 
@@ -10329,6 +10331,7 @@ public class JmlAssertionAdder extends JmlTreeScanner {
 					JCExpression aa = convertExpr(mref.getQualifierExpression());
 					JCMemberReference newa = M.at(a.pos).Reference(mref.mode, mref.name, aa, mref.typeargs);
 					newa.sym = mref.sym;
+					newa.owner = mref.owner; // OPENJML - JDK 23+: LambdaToMethod needs the owner set by Attr
 					newa.setType(mref.type);
 					a = newa;
 				}
@@ -25266,6 +25269,7 @@ public class JmlAssertionAdder extends JmlTreeScanner {
 	    	nthat.literal = copy(((JmlLambda) that).literal);
 	    	nthat.sourceLocation = ((JmlLambda) that).sourceLocation;
 	    	nthat.target = that.target;
+	    	nthat.owner = that.owner; // OPENJML - JDK 23+: LambdaToMethod needs the owner set by Attr
 	    	result = eresult = nthat;
 	    	translatingJML = saved;
 	    	popBlock(that, check);
@@ -25282,6 +25286,7 @@ public class JmlAssertionAdder extends JmlTreeScanner {
 	    	nthat.type = that.type;
 	    	nthat.literal = copy(that.literal);
             nthat.target = that.target;
+            nthat.owner = that.owner; // OPENJML - JDK 23+
 	    	nthat.sourceLocation = that.sourceLocation;
 	    	result = eresult = nthat;
 	    	translatingJML = saved;

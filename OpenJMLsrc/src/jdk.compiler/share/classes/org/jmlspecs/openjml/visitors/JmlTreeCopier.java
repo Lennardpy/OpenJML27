@@ -273,6 +273,7 @@ public class JmlTreeCopier extends TreeCopier<Void> implements JmlTreeVisitor<JC
         copy.paramKind = that.paramKind;
         copy.polyKind = that.polyKind;
         copy.target = that.target; // FIXME - should make new copies?
+        copy.owner = that.owner; // OPENJML - JDK 23+: LambdaToMethod needs the owner set by Attr
         copy.sourceLocation = ((JmlLambda)that).sourceLocation;
         return copy;
     }
@@ -283,6 +284,7 @@ public class JmlTreeCopier extends TreeCopier<Void> implements JmlTreeVisitor<JC
     	var copy = (JCMemberReference)super.visitMemberReference(that,p);
     	copy.sym = mref.sym;
     	copy.type = mref.type;
+    	copy.owner = mref.owner; // OPENJML - JDK 23+: LambdaToMethod needs the owner set by Attr
     	return copy;
     }
 
@@ -1016,7 +1018,7 @@ public class JmlTreeCopier extends TreeCopier<Void> implements JmlTreeVisitor<JC
     
     public JCTree visitLambdaExpression(LambdaExpressionTree node, Void p) {
         JCTree t = super.visitLambdaExpression(node,p).setType(((JCTree)node).type);
-        if (t instanceof JCLambda lt) lt.target = ((JCLambda)node).target;
+        if (t instanceof JCLambda lt) { lt.target = ((JCLambda)node).target; lt.owner = ((JCLambda)node).owner; } // OPENJML - owner: JDK 23+
         return t;
     }
     

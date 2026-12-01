@@ -7,12 +7,8 @@ test/gitbug499/Interval.java:64: error: illegal start of type
 test/gitbug499/Interval.java:64: error: <identifier> expected
         //@ !contains(i); // Intentional error - used to crash
                        ^
-test/gitbug499/Interval.java:67: error: unnamed classes are a preview feature and are disabled by default.
-    public /*@ pure @*/ int size() {
-                        ^
-  (use --enable-preview to enable unnamed classes)
-test/gitbug499/Interval.java:70: error: class, interface, enum, or record expected
+test/gitbug499/Interval.java:70: error: class, interface, annotation type, enum, record, method or field expected
 }
 ^
 Operation not performed because of parse or type errors
-5 errors
+4 errors

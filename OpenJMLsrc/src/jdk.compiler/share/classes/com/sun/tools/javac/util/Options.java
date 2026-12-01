@@ -348,7 +348,8 @@ public class Options {
         initialized = true;
         for (Runnable r: listeners)
             r.run();
-        listeners = List.nil();
+        // OPENJML - listeners are kept, as through JDK 21: OpenJML sets options in more than one pass, and the
+        // components that read options (Log, JCDiagnostic.Factory, the file manager, ...) must see the later ones too
     }
 
     public void clear() {
@@ -366,8 +367,7 @@ public class Options {
     public void whenReady(Consumer<? super Options> action) {
         if (initialized)
             action.accept(this);
-        else
-            addListener(() -> action.accept(this));
+        addListener(() -> action.accept(this)); // OPENJML - also when the options change later (see notifyListeners)
     }
 
     /**
