@@ -27,6 +27,10 @@ env:
   ## Name of folder containing openjml code within OpenJML repo.
   FOLDER: OpenJMLsrc
 
+## OpenJML27: the jobs create the draft release and upload the zips to it
+permissions:
+  contents: write
+
 jobs:
   export-matrix:
     runs-on: ubuntu-24.04

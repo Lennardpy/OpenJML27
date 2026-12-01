@@ -84,5 +84,6 @@ runs:
       uses: actions/setup-java@v5
       with:
         java-version: '27'
-        distribution: 'temurin'
+        ## Temurin publishes no JDK 27 for macOS on Intel; Zulu does
+        distribution: ${{ (runner.os == 'macOS' && runner.arch == 'X64') && 'zulu' || 'temurin' }}
 
