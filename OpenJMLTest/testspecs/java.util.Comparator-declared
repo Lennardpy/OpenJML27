@@ -7,6 +7,8 @@
 <T>nullsFirst(java.util.Comparator<? super T>)
 <T>nullsLast(java.util.Comparator<? super T>)
 <T>reverseOrder()
+<U>max(U,U)
+<U>min(U,U)
 <U>thenComparing(java.util.function.Function<? super T,? extends U>)
 <U>thenComparing(java.util.function.Function<? super T,? extends U>,java.util.Comparator<? super U>)
 equals(java.lang.Object)

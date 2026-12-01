@@ -1050,6 +1050,8 @@ public class JmlAttr extends Attr implements IJmlVisitor {
                     }
                     if (sourceType.toString().equals("java.lang.annotation.Annotation")) {
                         // OK
+                    } else if ((sourceType.tsym.flags() & Flags.PREVIEW_API) != 0) {
+                        // OK - OPENJML: a specification need not name a preview-API interface (e.g. java.security.BinaryEncodable)
                     } else {
                         utils.error(specsDecl.sourcefile, specsDecl, "jml.message", "The specification declaration must declare the same interfaces as the source declaration: " + sourceType);
                     }

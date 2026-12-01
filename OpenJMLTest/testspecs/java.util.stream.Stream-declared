@@ -1,3 +1,4 @@
+<R>gather(java.util.stream.Gatherer<? super T,?,R>)
 <R>mapMulti(java.util.function.BiConsumer<? super T,? super java.util.function.Consumer<R>>)
 <T>iterate(T,java.util.function.Predicate<? super T>,java.util.function.UnaryOperator<T>)
 <T>ofNullable(T)

@@ -1,3 +1,4 @@
+getChars(int,int,char[],int)
 unspecified chars()
 unspecified codePoints()
 unspecified compare(java.lang.CharSequence,java.lang.CharSequence)

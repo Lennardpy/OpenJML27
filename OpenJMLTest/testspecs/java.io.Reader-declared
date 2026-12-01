@@ -1,5 +1,8 @@
 nullReader()
+of(java.lang.CharSequence)
 read(java.nio.CharBuffer)
+readAllAsString()
+readAllLines()
 transferTo(java.io.Writer)
 unspecified Reader()
 unspecified Reader(java.lang.@org.jmlspecs.annotation.NonNull Object)

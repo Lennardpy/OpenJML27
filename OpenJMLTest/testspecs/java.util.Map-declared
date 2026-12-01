@@ -12,6 +12,7 @@
 <K,V>of(K,V,K,V,K,V,K,V,K,V,K,V,K,V,K,V,K,V)
 <K,V>of(K,V,K,V,K,V,K,V,K,V,K,V,K,V,K,V,K,V,K,V)
 <K,V>ofEntries(java.util.Map.Entry<? extends K,? extends V>...)
+<K,V>ofLazy(java.util.Set<? extends K>,java.util.function.Function<? super K,? extends V>)
 Entry.<K,V>comparingByKey()
 Entry.<K,V>comparingByKey(java.util.Comparator<? super K>)
 Entry.<K,V>comparingByValue()

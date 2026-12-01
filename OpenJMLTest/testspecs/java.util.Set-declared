@@ -1,3 +1,4 @@
 <E>copyOf(java.util.Collection<? extends E>)
+<E>ofLazy(java.util.Set<? extends E>,java.util.function.Predicate<? super E>)
 <T>toArray(T[])
 spliterator()

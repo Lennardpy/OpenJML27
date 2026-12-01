@@ -11,6 +11,7 @@
 <E>of(E,E,E,E,E,E,E,E,E)
 <E>of(E,E,E,E,E,E,E,E,E,E)
 <E>of(E...)
+<E>ofLazy(int,java.util.function.IntFunction<? extends E>)
 addAll(int,java.util.Collection<? extends E>)
 addFirst(E)
 addLast(E)

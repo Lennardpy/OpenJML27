@@ -1,3 +1,5 @@
+MAX
+MIN
 addTo(java.time.temporal.Temporal)
 between(java.time.temporal.Temporal,java.time.temporal.Temporal)
 dividedBy(java.time.Duration)

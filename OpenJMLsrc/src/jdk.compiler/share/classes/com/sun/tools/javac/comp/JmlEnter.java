@@ -1589,7 +1589,11 @@ public class JmlEnter extends Enter {
 
         if (!csym.isInterface()) check(specTypeDeclaration, specTypeDeclaration.extending, csym.getSuperclass());
 
-        var iter = csym.getInterfaces().iterator();
+        // OPENJML - a specification need not name preview-API interfaces (e.g. java.security.BinaryEncodable in JDK 27)
+        var iter = csym.getInterfaces().stream()
+            .filter(t -> (t.tsym.flags() & Flags.PREVIEW_API) == 0
+                      || specTypeDeclaration.implementing.stream().anyMatch(i -> i.type != null && i.type.tsym == t.tsym))
+            .iterator();
         for (var iface : specTypeDeclaration.implementing) {
             if (!iter.hasNext()) {
                 check(specTypeDeclaration, iface, null);
@@ -1745,6 +1749,12 @@ public class JmlEnter extends Enter {
 		        if (ifc.toString().equals("java.lang.constant.Constable")) {}
 		        else if (ifc.toString().equals("java.lang.constant.ConstantDesc")) {}
 		        else if (sym.isAnnotationType() && ifc.toString().equals("java.lang.annotation.Annotation")) {}
+		        else if ((ifc.tsym.flags() & Flags.PREVIEW_API) != 0) {
+		            // OPENJML - a preview-API interface (e.g. java.security.BinaryEncodable in JDK 27) need not, and without
+		            // --enable-preview cannot, be named in a specification; keep it in the class's interfaces
+		            interfaces.append(ifc);
+		            if (all_interfaces != null) all_interfaces.append(ifc);
+		        }
 		        else 
 		            utils.error(tree, "jml.message", "The .jml declaration of " + sym + " does not declare an interface declared by the Java class: " + ifc);
 		    }

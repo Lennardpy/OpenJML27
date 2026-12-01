@@ -1,3 +1,5 @@
+availableIDs()
+availableIDs(int)
 getAvailableIDs(int)
 getDisplayName(boolean,int)
 getDisplayName(boolean,int,java.util.Locale)
