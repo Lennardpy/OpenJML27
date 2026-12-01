@@ -26,8 +26,8 @@ public class flow extends TCBase {
     public void testModelMethod() {
         addMockFile("$A/A.jml","public class A { \n//@ model int m() {} \n}");
         helpTCText("A.java","public class A { int mm() {} }"
-                ,"/A.java:1: error: missing return statement",28
-                ,"/$A/A.jml:2: error: missing return statement",20
+                ,"/A.java:1: error: missing return statement",27 // JDK 27 reports it at the body
+                ,"/$A/A.jml:2: error: missing return statement",19
         );
     }
 

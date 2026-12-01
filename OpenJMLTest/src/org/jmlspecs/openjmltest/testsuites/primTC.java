@@ -397,8 +397,8 @@ public class primTC extends TCBase {
                 """
                 ,"/TEST.java:6: error: No allowed implicit conversion permits this operation on JML types: \\array<java.lang.@org.jmlspecs.annotation.NonNull Integer> != \\array<java.lang.@org.jmlspecs.annotation.NonNull Boolean>", 17
                 ,"/TEST.java:7: error: No allowed implicit conversion permits this operation on JML types: \\array<java.lang.@org.jmlspecs.annotation.NonNull Integer> == \\array<java.lang.@org.jmlspecs.annotation.NonNull Boolean>", 19
-                ,"/TEST.java:8: error: incompatible types: \\array<@org.jmlspecs.annotation.NonNull java.lang.Boolean> cannot be converted to \\array<@org.jmlspecs.annotation.NonNull java.lang.Integer>",20
-                ,"/TEST.java:9: error: incompatible types: \\array<@org.jmlspecs.annotation.NonNull java.lang.Boolean> cannot be converted to \\array<@org.jmlspecs.annotation.NonNull java.lang.Integer>",21
+                ,"/TEST.java:8: error: incompatible types: \\array<java.lang.Boolean> cannot be converted to \\array<java.lang.Integer>",20
+                ,"/TEST.java:9: error: incompatible types: \\array<java.lang.Boolean> cannot be converted to \\array<java.lang.Integer>",21
                 ,"/TEST.java:10: error: incompatible types: java.lang.Object cannot be converted to \\bigint",24
                 ,"/TEST.java:11: error: incompatible types: java.lang.Object cannot be converted to \\bigint",23
                 ,"""
@@ -406,9 +406,9 @@ public class primTC extends TCBase {
                    required: TT[]
                    found:    boolean
                    reason: varargs mismatch; boolean cannot be converted to java.lang.Integer""",23
-                ,"/TEST.java:13: error: incompatible types: \\array<@org.jmlspecs.annotation.NonNull java.lang.Integer> cannot be converted to \\array<@org.jmlspecs.annotation.NonNull java.lang.Boolean>",18
-                ,"/TEST.java:14: error: incompatible types: @org.jmlspecs.annotation.NonNull java.lang.Integer cannot be converted to boolean",32
-                ,"/TEST.java:15: error: incompatible types: @org.jmlspecs.annotation.NonNull java.lang.Integer cannot be converted to boolean",28
+                ,"/TEST.java:13: error: incompatible types: \\array<java.lang.Integer> cannot be converted to \\array<java.lang.Boolean>",18
+                ,"/TEST.java:14: error: incompatible types: java.lang.Integer cannot be converted to boolean",32
+                ,"/TEST.java:15: error: incompatible types: java.lang.Integer cannot be converted to boolean",28
                 ,"/TEST.java:16: error: No operator for \\array<java.lang.@org.jmlspecs.annotation.NonNull Integer> + \\array<java.lang.@org.jmlspecs.annotation.NonNull Boolean>",25
                 ,"""
                  /TEST.java:17: error: no suitable method found for equals(\\array<java.lang.Boolean>)
@@ -472,38 +472,38 @@ public class primTC extends TCBase {
                 ,"/TEST.java:6: error: incompatible types: java.lang.Object cannot be converted to \\bigint",24
                 ,"""
                  /TEST.java:7: error: no suitable method found for append(boolean)
-                     method org.jmlspecs.lang.internal.seq.append(\\seq<@org.jmlspecs.annotation.NonNull java.lang.Integer>) is not applicable
-                       (argument mismatch; boolean cannot be converted to \\seq<@org.jmlspecs.annotation.NonNull java.lang.Integer>)
-                     method org.jmlspecs.lang.internal.seq.append(@org.jmlspecs.annotation.NonNull java.lang.Integer) is not applicable
-                       (argument mismatch; boolean cannot be converted to @org.jmlspecs.annotation.NonNull java.lang.Integer)""",18
+                     method org.jmlspecs.lang.internal.seq.append(\\seq<java.lang.Integer>) is not applicable
+                       (argument mismatch; boolean cannot be converted to \\seq<java.lang.Integer>)
+                     method org.jmlspecs.lang.internal.seq.append(java.lang.Integer) is not applicable
+                       (argument mismatch; boolean cannot be converted to java.lang.Integer)""",18
                 ,"""
                  /TEST.java:8: error: no suitable method found for prepend(boolean)
-                     method org.jmlspecs.lang.internal.seq.prepend(@org.jmlspecs.annotation.NonNull java.lang.Integer) is not applicable
-                       (argument mismatch; boolean cannot be converted to @org.jmlspecs.annotation.NonNull java.lang.Integer)
-                     method org.jmlspecs.lang.internal.seq.prepend(\\seq<@org.jmlspecs.annotation.NonNull java.lang.Integer>) is not applicable
-                       (argument mismatch; boolean cannot be converted to \\seq<@org.jmlspecs.annotation.NonNull java.lang.Integer>)""",18
+                     method org.jmlspecs.lang.internal.seq.prepend(java.lang.Integer) is not applicable
+                       (argument mismatch; boolean cannot be converted to java.lang.Integer)
+                     method org.jmlspecs.lang.internal.seq.prepend(\\seq<java.lang.Integer>) is not applicable
+                       (argument mismatch; boolean cannot be converted to \\seq<java.lang.Integer>)""",18
                 ,"/TEST.java:9: error: incompatible types: java.lang.Object cannot be converted to \\bigint",23
                 ,"/TEST.java:10: error: incompatible types: java.lang.Object cannot be converted to \\bigint",26
                 ,"/TEST.java:11: error: incompatible types: java.lang.Object cannot be converted to \\bigint",26
                 ,"""
-                 /TEST.java:12: error: no suitable method found for append(\\seq<@org.jmlspecs.annotation.NonNull java.lang.Boolean>)
-                     method org.jmlspecs.lang.internal.seq.append(\\seq<@org.jmlspecs.annotation.NonNull java.lang.Integer>) is not applicable
-                       (argument mismatch; \\seq<@org.jmlspecs.annotation.NonNull java.lang.Boolean> cannot be converted to \\seq<@org.jmlspecs.annotation.NonNull java.lang.Integer>)
-                     method org.jmlspecs.lang.internal.seq.append(@org.jmlspecs.annotation.NonNull java.lang.Integer) is not applicable
-                       (argument mismatch; \\seq<@org.jmlspecs.annotation.NonNull java.lang.Boolean> cannot be converted to @org.jmlspecs.annotation.NonNull java.lang.Integer)""",18
+                 /TEST.java:12: error: no suitable method found for append(\\seq<java.lang.Boolean>)
+                     method org.jmlspecs.lang.internal.seq.append(\\seq<java.lang.Integer>) is not applicable
+                       (argument mismatch; \\seq<java.lang.Boolean> cannot be converted to \\seq<java.lang.Integer>)
+                     method org.jmlspecs.lang.internal.seq.append(java.lang.Integer) is not applicable
+                       (argument mismatch; \\seq<java.lang.Boolean> cannot be converted to java.lang.Integer)""",18
                 ,"""
-                 /TEST.java:13: error: no suitable method found for prepend(\\seq<@org.jmlspecs.annotation.NonNull java.lang.Boolean>)
-                     method org.jmlspecs.lang.internal.seq.prepend(@org.jmlspecs.annotation.NonNull java.lang.Integer) is not applicable
-                       (argument mismatch; \\seq<@org.jmlspecs.annotation.NonNull java.lang.Boolean> cannot be converted to @org.jmlspecs.annotation.NonNull java.lang.Integer)
-                     method org.jmlspecs.lang.internal.seq.prepend(\\seq<@org.jmlspecs.annotation.NonNull java.lang.Integer>) is not applicable
-                       (argument mismatch; \\seq<@org.jmlspecs.annotation.NonNull java.lang.Boolean> cannot be converted to \\seq<@org.jmlspecs.annotation.NonNull java.lang.Integer>)""",18
+                 /TEST.java:13: error: no suitable method found for prepend(\\seq<java.lang.Boolean>)
+                     method org.jmlspecs.lang.internal.seq.prepend(java.lang.Integer) is not applicable
+                       (argument mismatch; \\seq<java.lang.Boolean> cannot be converted to java.lang.Integer)
+                     method org.jmlspecs.lang.internal.seq.prepend(\\seq<java.lang.Integer>) is not applicable
+                       (argument mismatch; \\seq<java.lang.Boolean> cannot be converted to \\seq<java.lang.Integer>)""",18
                 ,"/TEST.java:14: error: No allowed implicit conversion permits this operation on JML types: \\seq<java.lang.@org.jmlspecs.annotation.NonNull Integer> == \\seq<java.lang.@org.jmlspecs.annotation.NonNull Boolean>", 17
-                ,"/TEST.java:14: error: incompatible types: \\seq<@org.jmlspecs.annotation.NonNull java.lang.Boolean> cannot be converted to \\seq<@org.jmlspecs.annotation.NonNull java.lang.Integer>",31
+                ,"/TEST.java:14: error: incompatible types: \\seq<java.lang.Boolean> cannot be converted to \\seq<java.lang.Integer>",31
                 ,"/TEST.java:14: error: No allowed implicit conversion permits this operation on JML types: \\seq<java.lang.@org.jmlspecs.annotation.NonNull Integer> != \\seq<java.lang.@org.jmlspecs.annotation.NonNull Boolean>", 44
-                ,"/TEST.java:14: error: incompatible types: \\seq<@org.jmlspecs.annotation.NonNull java.lang.Boolean> cannot be converted to \\seq<@org.jmlspecs.annotation.NonNull java.lang.Integer>",58
-                ,"/TEST.java:15: error: incompatible types: @org.jmlspecs.annotation.NonNull java.lang.Integer cannot be converted to java.lang.Boolean",33
-                ,"/TEST.java:16: error: incompatible types: \\seq<@org.jmlspecs.annotation.NonNull java.lang.Integer> cannot be converted to char",30
-                ,"/TEST.java:17: error: incompatible types: \\seq<@org.jmlspecs.annotation.NonNull java.lang.Integer> cannot be converted to char",31
+                ,"/TEST.java:14: error: incompatible types: \\seq<java.lang.Boolean> cannot be converted to \\seq<java.lang.Integer>",58
+                ,"/TEST.java:15: error: incompatible types: java.lang.Integer cannot be converted to java.lang.Boolean",33
+                ,"/TEST.java:16: error: incompatible types: \\seq<java.lang.Integer> cannot be converted to char",30
+                ,"/TEST.java:17: error: incompatible types: \\seq<java.lang.Integer> cannot be converted to char",31
                 ,"/TEST.java:18: error: incompatible types: java.lang.Object cannot be converted to \\bigint",33
                 ,"""
                  /TEST.java:19: error: no suitable method found for of(boolean)
@@ -511,11 +511,11 @@ public class primTC extends TCBase {
                        (argument mismatch; boolean cannot be converted to int[])
                      method org.jmlspecs.lang.internal.seq.<T>of(T...) is not applicable
                        (varargs mismatch; boolean cannot be converted to java.lang.Integer)""",21
-                ,"/TEST.java:20: error: incompatible types: \\seq<@org.jmlspecs.annotation.NonNull java.lang.Integer> cannot be converted to \\seq<@org.jmlspecs.annotation.NonNull java.lang.Boolean>",18
-                ,"/TEST.java:21: error: incompatible types: @org.jmlspecs.annotation.NonNull java.lang.Integer cannot be converted to boolean",32
-                ,"/TEST.java:22: error: incompatible types: @org.jmlspecs.annotation.NonNull java.lang.Integer cannot be converted to boolean", 28
+                ,"/TEST.java:20: error: incompatible types: \\seq<java.lang.Integer> cannot be converted to \\seq<java.lang.Boolean>",18
+                ,"/TEST.java:21: error: incompatible types: java.lang.Integer cannot be converted to boolean",32
+                ,"/TEST.java:22: error: incompatible types: java.lang.Integer cannot be converted to boolean", 28
                 ,"/TEST.java:23: error: No allowed implicit conversion permits this operation on JML types: \\seq<java.lang.@org.jmlspecs.annotation.NonNull Integer> + \\seq<java.lang.@org.jmlspecs.annotation.NonNull Boolean>",25
-                ,"/TEST.java:24: error: incompatible types: \\seq<@org.jmlspecs.annotation.NonNull java.lang.Integer> cannot be converted to \\seq<@org.jmlspecs.annotation.NonNull java.lang.Boolean>",26
+                ,"/TEST.java:24: error: incompatible types: \\seq<java.lang.Integer> cannot be converted to \\seq<java.lang.Boolean>",26
                 ,"/TEST.java:25: error: incompatible types: java.lang.Object cannot be converted to \\bigint",27
                 ,"""
                  /TEST.java:26: error: cannot find symbol
@@ -653,10 +653,10 @@ public class primTC extends TCBase {
             ,"/TEST.java:6: error: Expected an index type of \\string, not java.lang.Object", 34
             ,"/TEST.java:6: error: incompatible types: \\string cannot be converted to \\bigint", 33
             ,"/TEST.java:8: error: Expected an index type of java.lang.@org.jmlspecs.annotation.NonNull Number, not java.lang.Object", 35
-            ,"/TEST.java:9: error: incompatible types: java.lang.Object cannot be converted to @org.jmlspecs.annotation.NonNull java.lang.Number", 29
+            ,"/TEST.java:9: error: incompatible types: java.lang.Object cannot be converted to java.lang.Number", 29
             ,"/TEST.java:11: error: incompatible types: java.lang.Object cannot be converted to \\string", 28 
             ,"/TEST.java:12: error: incompatible types: java.lang.Object cannot be converted to \\string", 31 
-            ,"/TEST.java:13: error: incompatible types: \\map<@org.jmlspecs.annotation.NonNull java.lang.Number,\\string> cannot be converted to \\map<\\string,\\string>",30
+            ,"/TEST.java:13: error: incompatible types: \\map<java.lang.Number,\\string> cannot be converted to \\map<\\string,\\string>",30
             ,"/TEST.java:14: error: incompatible types: java.lang.Object cannot be converted to \\string", 30
         );
     }

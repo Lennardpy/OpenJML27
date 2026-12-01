@@ -578,9 +578,8 @@ public class scanner extends JmlTestSuite {
         helpScanner("'\n",
                 new Object[]{ERROR,EOF},
                 new int[] {0,2,2,2},
-                2);
-        checkMessages("/TEST.java:1: error: illegal line end in character literal",1,
-                "/TEST.java:1: error: unclosed character literal",1);
+                1);
+        checkMessages("/TEST.java:1: error: illegal line end in character literal",1); // JDK 27: no second error
     }
     
     /** Test for unclosed character literal */
@@ -588,9 +587,8 @@ public class scanner extends JmlTestSuite {
         helpScanner("0_x",
                 new Object[]{INTLITERAL,IDENTIFIER,EOF},
                 new int[] {0,2,2,3,3,3},
-                2);
-        checkMessages("/TEST.java:1: error: illegal underscore",2,
-                "/TEST.java:1: error: illegal underscore",2);
+                1);
+        checkMessages("/TEST.java:1: error: illegal underscore",2); // JDK 27 reports it once
     }
     
     /** Test for underscores in literals */
@@ -1366,13 +1364,12 @@ public class scanner extends JmlTestSuite {
     }
     
     @Test public void testIllegalEscapeChar() {
+        // JDK 27: the tokenizer recovers within the character literal
         helpScanner("'\\z'",
-                new Object[]{ERROR,IDENTIFIER,ERROR,EOF},
-                new int[] {0,2, 2,3, 3,4, 4,4},
-                3);
-        checkMessages("/TEST.java:1: error: illegal escape character",3
-                ,"/TEST.java:1: error: unclosed character literal",1
-                ,"/TEST.java:1: error: unclosed character literal",4);
+                new Object[]{ERROR,EOF},
+                new int[] {0,4, 4,4},
+                1);
+        checkMessages("/TEST.java:1: error: illegal escape character",3);
     }
     
     // FIXME - this was intended to exercize the '\n' and '\r' block in JavaTokenizer L473 -- but it does not

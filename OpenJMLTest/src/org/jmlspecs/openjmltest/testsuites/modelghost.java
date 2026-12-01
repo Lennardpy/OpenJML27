@@ -119,7 +119,7 @@ public class modelghost extends TCBase {
                   //@ model int p1(); // OK
                 }
                 """
-                ,"/A.java:4: error: missing method body, or declare abstract",8
+                ,"/A.java:4: error: method p() in A is missing a method body, or should be declared abstract",8 // JDK 27 wording
                 );
     }
 
