@@ -507,6 +507,11 @@ public class Lint {
         values.add(lc);
     }
 
+    public void disable(LintCategory lc) { // OPENJML - added
+        initializeRootIfNeeded();
+        values.remove(lc);
+    }
+
     /**
      * Check if a warning category has been specifically suppressed by means of @SuppressWarnings.
      *

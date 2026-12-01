@@ -176,7 +176,10 @@ public class Check {
         // JDK 27 has no per-category MandatoryWarningHandlers; their aggregation is in Log (WarningAggregator)
         if (options.isSet(n+LintCategory.UNCHECKED.option)) lint.enable(LintCategory.UNCHECKED);
         if (options.isSet(n+LintCategory.DEPRECATION.option)) lint.enable(LintCategory.DEPRECATION);
-        if (options.isSet(n+LintCategory.REMOVAL.option)) lint.enable(LintCategory.REMOVAL);
+        // As through JDK 21 (where OpenJML made the removal handler non-verbose): without -Xlint:removal (or -Xlint, -Xlint:all)
+        // removal warnings are summarized in a note, as javac does for -Xlint:-removal
+        if (options.isEnabled(com.sun.tools.javac.main.Option.XLINT, LintCategory.REMOVAL)) lint.enable(LintCategory.REMOVAL);
+        else lint.disable(LintCategory.REMOVAL);
         // warnOnAnyAccessToMembers = options.isSet("warnOnAccessToMembers"); // field is final -- cannot be reset
     }
 

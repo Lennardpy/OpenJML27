@@ -13,7 +13,7 @@ test/gitbug638/Test.java:12: error: References to 'this' are not permitted in co
 test/gitbug638/Test.java:24: error: References to 'this' are not permitted in constructor preconditions: this
     //@ requires t != this;
                       ^
-test/gitbug638/Test.java:28: error: cannot reference this before supertype constructor has been called
+test/gitbug638/Test.java:28: error: reference to this may only appear after an explicit constructor invocation
         this(this);
              ^
 Operation not performed because of parse or type errors
