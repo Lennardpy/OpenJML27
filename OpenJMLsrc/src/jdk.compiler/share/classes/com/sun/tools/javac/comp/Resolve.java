@@ -2170,7 +2170,7 @@ public class Resolve {
     protected final RecoveryLoadClass starImportScopeRecovery = // OPENJML private -> protected
             onDemandImportScopeRecovery(false);
 
-    private final RecoveryLoadClass moduleImportScopeRecovery =
+    protected final RecoveryLoadClass moduleImportScopeRecovery = // OPENJML private -> protected
             onDemandImportScopeRecovery(true);
 
     private RecoveryLoadClass onDemandImportScopeRecovery(boolean moduleImportScope) {

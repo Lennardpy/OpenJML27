@@ -22,6 +22,68 @@ public class typechecking extends TCBase {
     }
 
     /** Test a particular error*/
+    // Java 22-27 language features (OpenJML27)
+
+    /** JDK 25: module import declarations */
+    @Test public void testModuleImport() {
+        helpTCText("A.java", """
+                import module java.base;
+                public class A {
+                    //@ requires xs != null;
+                    //@ ensures \\result == xs.size();
+                    public static int n(List<String> xs) { return xs.size(); }
+                }
+                """
+        );
+    }
+
+    /** JDK 25: compact source file (implicitly declared class) with JML in its top-level method */
+    @Test public void testCompactSourceFile() {
+        helpTCText("A.java", """
+                void main() {
+                    //@ assert true;
+                    var xs = List.of(3, 1, 2);
+                    //@ assert xs.size() == 3;
+                    IO.println(xs);
+                }
+                """
+        );
+    }
+
+    /** JDK 25: flexible constructor bodies; the specification is not checked as if in the prologue */
+    @Test public void testFlexibleConstructor() {
+        helpTCText("A.java", """
+                public class A {
+                    private /*@ spec_public */ final int size;
+                    //@ requires n >= 0;
+                    //@ ensures this.size == n;
+                    public A(int n) {
+                        if (n < 0) throw new IllegalArgumentException();
+                        super();
+                        this.size = n;
+                    }
+                }
+                """
+        );
+    }
+
+    /** JDK 22: unnamed variables; JDK 23: Markdown documentation comments */
+    @Test public void testUnnamedVariableAndMarkdownComment() {
+        helpTCText("A.java", """
+                import java.util.List;
+                /// A class with a **Markdown** doc comment
+                public class A {
+                    //@ requires xs != null;
+                    public static int count(List<String> xs) {
+                        int c = 0;
+                        for (String _ : xs) c++;
+                        return c;
+                    }
+                }
+                """
+        );
+    }
+
     @Test public void testSomeJavaBrace() {
         helpTCText(null, " class A {} }"
         ,"/TEST.java:1: error: class, interface, annotation type, enum, record, method or field expected",13,12,12,12 // JDK 27 message (implicit classes); FIXME - end position may not be useful - should be 13?

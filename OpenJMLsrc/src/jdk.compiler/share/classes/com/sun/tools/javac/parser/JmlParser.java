@@ -3411,6 +3411,56 @@ public class JmlParser extends JavacParser {
         return super.typeParametersOpt();
     }
 
+    /** JDK 25+ compact source files: decides from the declaration's header, without the speculative VirtualParser,
+     *  which reads raw tokens and so cannot handle JML comments in the method body. A method or field starts with
+     *  optional type parameters, a type (or void), an identifier, and then one of ( = ; , [ */
+    @Override
+    protected boolean isTopLevelMethodOrFieldStart(JCModifiers mods) {
+        int i = 0;
+        if (S.token(i).kind == TokenKind.LT) { i = skipAngles(i); if (i < 0) return false; }
+        if (S.token(i).kind == TokenKind.VOID) i++;
+        else { i = skipType(i); if (i < 0) return false; }
+        if (S.token(i).kind != TokenKind.IDENTIFIER) return false;
+        TokenKind k = S.token(i+1).kind;
+        return k == TokenKind.LPAREN || k == TokenKind.EQ || k == TokenKind.SEMI || k == TokenKind.COMMA || k == TokenKind.LBRACKET;
+    }
+
+    // The index of the token after the type starting at token i (relative to the current token), or -1
+    private int skipType(int i) {
+        switch (S.token(i).kind) {
+            case BYTE: case SHORT: case CHAR: case INT: case LONG: case FLOAT: case DOUBLE: case BOOLEAN:
+                i++;
+                break;
+            case IDENTIFIER:
+                i++;
+                while (true) {
+                    if (S.token(i).kind == TokenKind.LT) { i = skipAngles(i); if (i < 0) return -1; }
+                    if (S.token(i).kind == TokenKind.DOT && S.token(i+1).kind == TokenKind.IDENTIFIER) { i += 2; continue; }
+                    break;
+                }
+                break;
+            default:
+                return -1;
+        }
+        while (S.token(i).kind == TokenKind.LBRACKET && S.token(i+1).kind == TokenKind.RBRACKET) i += 2;
+        return i;
+    }
+
+    // The index of the token after the balanced <...> starting at token i, or -1
+    private int skipAngles(int i) {
+        int depth = 0;
+        for (int n = 0; n < 200; n++, i++) {
+            TokenKind k = S.token(i).kind;
+            if (k == TokenKind.LT) depth++;
+            else if (k == TokenKind.GT) depth--;
+            else if (k == TokenKind.GTGT) depth -= 2;
+            else if (k == TokenKind.GTGTGT) depth -= 3;
+            else if (k == TokenKind.EOF || k == TokenKind.LBRACE || k == TokenKind.SEMI) return -1;
+            if (depth <= 0) return depth == 0 ? i + 1 : -1;
+        }
+        return -1;
+    }
+
     // Just to make the visibility public
     public <T extends JCTree> T storeEnd(T tree, int endpos) {
        if (tree == null) return null; // OPENJML - JDK 21's end-position table accepted a null tree (after a JML parse error)

@@ -187,6 +187,16 @@ public class JmlResolve extends Resolve {
             if (deb2 && sym.exists()) Utils.debugOut().println("Name " + name + " is matched to a star import");
             if (sym.exists()) return sym;
             else bestSoFar = bestOf(bestSoFar, sym);
+
+            // OPENJML - JDK 25+: 'import module M;' (and the implicit java.base import of compact source files)
+            if (inJMLCU) {
+                sym = findGlobalType(env, speccu.moduleImportScope, name, moduleImportScopeRecovery);
+            } else {
+                sym = findGlobalType(env, cu.moduleImportScope, name, moduleImportScopeRecovery);
+            }
+            if (deb2 && sym.exists()) Utils.debugOut().println("Name " + name + " is matched to a module import");
+            if (sym.exists()) return sym;
+            else bestSoFar = bestOf(bestSoFar, sym);
             //if (deb2) { System.out.println("BEST " + bestSoFar); org.jmlspecs.openjml.Utils.dumpStack(); }
         }
 

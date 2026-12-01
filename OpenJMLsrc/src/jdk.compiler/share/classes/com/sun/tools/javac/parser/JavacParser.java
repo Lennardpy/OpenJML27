@@ -4157,14 +4157,7 @@ public class JavacParser implements Parser {
                 // implicitly declared classes did not exist and error reporting
                 // is the same as in the past.
                 if (!isDeclaration(true)) {
-                    final JCModifiers finalMods = mods;
-                    JavacParser speculative = new VirtualParser(this);
-                    List<JCTree> speculativeResult =
-                            speculative.topLevelMethodOrFieldDeclaration(finalMods, null);
-                    if (speculativeResult.head.hasTag(METHODDEF) ||
-                        speculativeResult.head.hasTag(VARDEF)) {
-                        isTopLevelMethodOrField = true;
-                    }
+                    isTopLevelMethodOrField = isTopLevelMethodOrFieldStart(mods); // OPENJML - overridable
                 }
 
                 if (isTopLevelMethodOrField) {
@@ -5662,6 +5655,16 @@ public class JavacParser implements Parser {
 
     void checkSourceLevel(Feature feature) {
         checkSourceLevel(token.pos, feature);
+    }
+
+    /** OPENJML - added for overriding: whether a top-level method or field (of an implicitly declared class) starts
+     *  here; JmlParser overrides it because the speculative VirtualParser cannot read JML comments */
+    protected boolean isTopLevelMethodOrFieldStart(JCModifiers mods) {
+        JavacParser speculative = new VirtualParser(this);
+        List<JCTree> speculativeResult =
+                speculative.topLevelMethodOrFieldDeclaration(mods, null);
+        return speculativeResult.head.hasTag(METHODDEF) ||
+               speculativeResult.head.hasTag(VARDEF);
     }
 
     protected void checkSourceLevel(int pos, Feature feature) {

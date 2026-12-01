@@ -21059,7 +21059,13 @@ public class JmlAssertionAdder extends JmlTreeScanner {
 			return;
 		if (esc && utils.filter(that) != null)
 			return;
-		if (rac && (JmlEsc.instance(context).skipRac(that) || that.body == null)) {
+		// OPENJML - JDK 22+ (flexible constructor bodies): a constructor with statements before its this(...)/super(...)
+		// call is not instrumented: the RAC preamble would use 'this' before it is initialized (VerifyError)
+		boolean racPrologue = rac && that.body != null && that.sym != null && that.sym.isConstructor()
+		        && TreeInfo.findConstructorCall(that) != null
+		        && !(that.body.stats.head instanceof JCExpressionStatement es0 && es0.expr == TreeInfo.findConstructorCall(that));
+		if (racPrologue) utils.warning(that, "jml.message", "Runtime checks are not inserted in a constructor with statements before its this(...) or super(...) call: " + that.sym);
+		if (rac && (racPrologue || JmlEsc.instance(context).skipRac(that) || that.body == null)) {
 			if (that.body == null && that.sym.owner.isInterface() && (that.mods.flags & Flags.DEFAULT) != 0) {
 				// A default was put on a method with no body, presumably because it was a model
 				// method in an interface
