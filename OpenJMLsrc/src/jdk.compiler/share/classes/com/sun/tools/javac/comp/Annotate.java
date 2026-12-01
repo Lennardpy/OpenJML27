@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2003, 2022, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2003, 2026, Oracle and/or its affiliates. All rights reserved.
  * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
  *
  * This code is free software; you can redistribute it and/or modify it
@@ -89,9 +89,7 @@ public class Annotate {
     private final Attr attr;
     private final Check chk;
     private final ConstFold cfolder;
-    private final DeferredLintHandler deferredLintHandler;
     private final Enter enter;
-    private final Lint lint;
     private final Log log;
     private final Names names;
     private final Resolve resolve;
@@ -112,10 +110,8 @@ public class Annotate {
         attr = Attr.instance(context);
         chk = Check.instance(context);
         cfolder = ConstFold.instance(context);
-        deferredLintHandler = DeferredLintHandler.instance(context);
         enter = Enter.instance(context);
         log = Log.instance(context);
-        lint = Lint.instance(context);
         make = TreeMaker.instance(context);
         names = Names.instance(context);
         resolve = Resolve.instance(context);
@@ -190,17 +186,22 @@ public class Annotate {
 
         startFlushing();
         try {
-            while (q.nonEmpty()) {
-                q.next().run();
-            }
-            while (typesQ.nonEmpty()) {
-                typesQ.next().run();
-            }
-            while (afterTypesQ.nonEmpty()) {
-                afterTypesQ.next().run();
-            }
-            while (validateQ.nonEmpty()) {
-                validateQ.next().run();
+            while (q.nonEmpty() ||
+                   typesQ.nonEmpty() ||
+                   afterTypesQ.nonEmpty() ||
+                   validateQ.nonEmpty()) {
+                while (q.nonEmpty()) {
+                    q.next().run();
+                }
+                while (typesQ.nonEmpty()) {
+                    typesQ.next().run();
+                }
+                while (afterTypesQ.nonEmpty()) {
+                    afterTypesQ.next().run();
+                }
+                while (validateQ.nonEmpty()) {
+                    validateQ.next().run();
+                }
             }
         } finally {
             doneFlushing();
@@ -233,10 +234,8 @@ public class Annotate {
      * @param annotations the list of JCAnnotations to attribute and enter
      * @param localEnv    the enclosing env
      * @param s           the Symbol on which to enter the annotations
-     * @param deferPos    report errors here
      */
-    public void annotateLater(List<JCAnnotation> annotations, Env<AttrContext> localEnv,
-            Symbol s, DiagnosticPosition deferPos)
+    public void annotateLater(List<JCAnnotation> annotations, Env<AttrContext> localEnv, Symbol s)
     {
         if (annotations.isEmpty()) {
             return;
@@ -254,11 +253,6 @@ public class Annotate {
             // been handled, meaning that the set of annotations pending completion is now empty.
             Assert.check(s.kind == PCK || s.annotationsPendingCompletion());
             JavaFileObject prev = log.useSource(localEnv.toplevel.sourcefile);
-            DiagnosticPosition prevLintPos =
-                    deferPos != null
-                            ? deferredLintHandler.setPos(deferPos)
-                            : deferredLintHandler.immediate();
-            Lint prevLint = deferPos != null ? null : chk.setLint(lint);
             try {
                 if (s.hasAnnotations() && annotations.nonEmpty())
                     log.error(annotations.head.pos, Errors.AlreadyAnnotated(Kinds.kindName(s), s));
@@ -269,9 +263,6 @@ public class Annotate {
                 // never called for a type parameter
                 annotateNow(s, annotations, localEnv, false, false);
             } finally {
-                if (prevLint != null)
-                    chk.setLint(prevLint);
-                deferredLintHandler.setPos(prevLintPos);
                 log.useSource(prev);
             }
         });
@@ -288,16 +279,13 @@ public class Annotate {
 
 
     /** Queue processing of an attribute default value. */
-    public void annotateDefaultValueLater(JCExpression defaultValue, Env<AttrContext> localEnv,
-            MethodSymbol m, DiagnosticPosition deferPos)
+    public void annotateDefaultValueLater(JCExpression defaultValue, Env<AttrContext> localEnv, MethodSymbol m)
     {
         normal(() -> {
             JavaFileObject prev = log.useSource(localEnv.toplevel.sourcefile);
-            DiagnosticPosition prevLintPos = deferredLintHandler.setPos(deferPos);
             try {
                 enterDefaultValue(defaultValue, localEnv, m);
             } finally {
-                deferredLintHandler.setPos(prevLintPos);
                 log.useSource(prev);
             }
         });
@@ -347,6 +335,13 @@ public class Annotate {
 
             Assert.checkNonNull(c, "Failed to create annotation");
 
+            if (env.info.isAnonymousNewClass) {
+                // Annotations on anonymous class instantiations should be attributed,
+                // but not attached to the enclosing element. They will be visited
+                // separately and attached to the synthetic class declaration.
+                continue;
+            }
+
             if (a.type.isErroneous() || a.type.tsym.isAnnotationType()) {
                 if (annotated.containsKey(a.type.tsym)) {
                     ListBuffer<T> l = annotated.get(a.type.tsym);
@@ -381,6 +376,17 @@ public class Annotate {
                     && toAnnotate.kind == TYP
                     && types.isSameType(c.type, syms.valueBasedType)) {
                 toAnnotate.flags_field |= Flags.VALUE_BASED;
+            }
+
+            if (!c.type.isErroneous()
+                    && types.isSameType(c.type, syms.restrictedType)) {
+                toAnnotate.flags_field |= Flags.RESTRICTED;
+            }
+
+            if (!c.type.isErroneous()
+                    && toAnnotate.kind == VAR
+                    && types.isSameType(c.type, syms.requiresIdentityType)) {
+                toAnnotate.flags_field |= Flags.REQUIRES_IDENTITY;
             }
         }
 
@@ -554,7 +560,6 @@ public class Annotate {
 
         if (expectedElementType.hasTag(ARRAY)) {
             return getAnnotationArrayValue(expectedElementType, tree, env);
-
         }
 
         //error recovery
@@ -675,7 +680,7 @@ public class Annotate {
 
         // Scan the annotation element value and then attribute nested annotations if present
         if (tree.type != null && tree.type.tsym != null) {
-            queueScanTreeAndTypeAnnotate(tree, env, tree.type.tsym, tree.pos());
+            queueScanTreeAndTypeAnnotate(tree, env, tree.type.tsym);
         }
 
         result = cfolder.coerce(result, expectedElementType);
@@ -706,11 +711,15 @@ public class Annotate {
         }
 
         JCNewArray na = (JCNewArray)tree;
+        List<JCExpression> elems = na.elems;
         if (na.elemtype != null) {
             log.error(na.elemtype.pos(), Errors.NewNotAllowedInAnnotation);
+            if (elems == null) {
+                elems = List.nil();
+            }
         }
         ListBuffer<Attribute> buf = new ListBuffer<>();
-        for (List<JCExpression> l = na.elems; l.nonEmpty(); l=l.tail) {
+        for (List<JCExpression> l = elems; l.nonEmpty(); l = l.tail) {
             buf.append(attributeAnnotationValue(types.elemtype(expectedElementType),
                     l.head,
                     env));
@@ -855,7 +864,6 @@ public class Annotate {
                 if (!chk.validateAnnotationDeferErrors(annoTree))
                     log.error(annoTree.pos(), Errors.DuplicateAnnotationInvalidRepeated(origAnnoType));
 
-                c = attributeAnnotation(annoTree, targetContainerType, ctx.env);
                 c.setSynthesized(true);
 
                 @SuppressWarnings("unchecked")
@@ -940,7 +948,13 @@ public class Annotate {
         boolean fatalError = false;
 
         // Validate that there is a (and only 1) value method
-        Scope scope = targetContainerType.tsym.members();
+        Scope scope = null;
+        try {
+            scope = targetContainerType.tsym.members();
+        } catch (CompletionFailure ex) {
+            chk.completionError(pos, ex);
+            return null;
+        }
         int nr_value_elems = 0;
         boolean error = false;
         for(Symbol elm : scope.getSymbolsByName(names.value)) {
@@ -1010,28 +1024,21 @@ public class Annotate {
         return validRepeated;
     }
 
-    /********************
+    /* ******************
      * Type annotations *
      ********************/
 
     /**
      * Attribute the list of annotations and enter them onto s.
      */
-    public void enterTypeAnnotations(List<JCAnnotation> annotations, Env<AttrContext> env,
-            Symbol s, DiagnosticPosition deferPos, boolean isTypeParam)
+    public void enterTypeAnnotations(List<JCAnnotation> annotations, Env<AttrContext> env, Symbol s, boolean isTypeParam)
     {
         Assert.checkNonNull(s, "Symbol argument to actualEnterTypeAnnotations is nul/");
         JavaFileObject prev = log.useSource(env.toplevel.sourcefile);
-        DiagnosticPosition prevLintPos = null;
 
-        if (deferPos != null) {
-            prevLintPos = deferredLintHandler.setPos(deferPos);
-        }
         try {
             annotateNow(s, annotations, env, true, isTypeParam);
         } finally {
-            if (prevLintPos != null)
-                deferredLintHandler.setPos(prevLintPos);
             log.useSource(prev);
         }
     }
@@ -1039,14 +1046,13 @@ public class Annotate {
     /**
      * Enqueue tree for scanning of type annotations, attaching to the Symbol sym.
      */
-    public void queueScanTreeAndTypeAnnotate(JCTree tree, Env<AttrContext> env, Symbol sym,
-            DiagnosticPosition deferPos)
+    public void queueScanTreeAndTypeAnnotate(JCTree tree, Env<AttrContext> env, Symbol sym)
     {
         Assert.checkNonNull(sym);
         if (org.jmlspecs.openjml.Utils.isJML()) { // OPENJML
-        	normal(() -> tree.accept(new JmlTypeAnnotate(this, env, sym, deferPos))); // OPENJML
+            normal(() -> tree.accept(new JmlTypeAnnotate(this, env, sym))); // OPENJML
         } else {
-        	normal(() -> tree.accept(new TypeAnnotate(env, sym, deferPos)));
+            normal(() -> tree.accept(new TypeAnnotate(env, sym)));
         }
     }
 
@@ -1084,33 +1090,32 @@ public class Annotate {
     protected class TypeAnnotate extends TreeScanner { // OPENJML - private to protected
         private final Env<AttrContext> env;
         private final Symbol sym;
-        private DiagnosticPosition deferPos;
 
-        public TypeAnnotate(Env<AttrContext> env, Symbol sym, DiagnosticPosition deferPos) {
+        public TypeAnnotate(Env<AttrContext> env, Symbol sym) {
 
             this.env = env;
             this.sym = sym;
-            this.deferPos = deferPos;
         }
 
         @Override
         public void visitAnnotatedType(JCAnnotatedType tree) {
-            enterTypeAnnotations(tree.annotations, env, sym, deferPos, false);
+            enterTypeAnnotations(tree.annotations, env, sym, false);
             scan(tree.underlyingType);
         }
 
         @Override
         public void visitTypeParameter(JCTypeParameter tree) {
-            enterTypeAnnotations(tree.annotations, env, sym, deferPos, true);
+            enterTypeAnnotations(tree.annotations, env, sym, true);
             scan(tree.bounds);
         }
 
         @Override
         public void visitNewArray(JCNewArray tree) {
-            enterTypeAnnotations(tree.annotations, env, sym, deferPos, false);
+            enterTypeAnnotations(tree.annotations, env, sym, false);
             for (List<JCAnnotation> dimAnnos : tree.dimAnnotations)
-                enterTypeAnnotations(dimAnnos, env, sym, deferPos, false);
+                enterTypeAnnotations(dimAnnos, env, sym, false);
             scan(tree.elemtype);
+            scan(tree.dims);
             scan(tree.elems);
         }
 
@@ -1128,19 +1133,13 @@ public class Annotate {
 
         @Override
         public void visitVarDef(JCVariableDecl tree) {
-            DiagnosticPosition prevPos = deferPos;
-            deferPos = tree.pos();
-            try {
-                if (sym != null && sym.kind == VAR) {
-                    // Don't visit a parameter once when the sym is the method
-                    // and once when the sym is the parameter.
-                    scan(tree.mods);
-                    scan(tree.vartype);
-                }
-                scan(tree.init);
-            } finally {
-                deferPos = prevPos;
+            if (sym != null && sym.kind == VAR) {
+                // Don't visit a parameter once when the sym is the method
+                // and once when the sym is the parameter.
+                scan(tree.mods);
+                scan(tree.vartype);
             }
+            scan(tree.init);
         }
 
         @Override
@@ -1161,15 +1160,27 @@ public class Annotate {
         public void visitNewClass(JCNewClass tree) {
             scan(tree.encl);
             scan(tree.typeargs);
-            if (tree.def == null) {
+            try {
+                env.info.isAnonymousNewClass = tree.def != null;
                 scan(tree.clazz);
+            } finally {
+                env.info.isAnonymousNewClass = false;
             }
             scan(tree.args);
             // the anonymous class instantiation if any will be visited separately.
         }
+
+        @Override
+        public void visitErroneous(JCErroneous tree) {
+            if (tree.errs != null) {
+                for (JCTree err : tree.errs) {
+                    scan(err);
+                }
+            }
+        }
     }
 
-    /*********************
+    /* *******************
      * Completer support *
      *********************/
 

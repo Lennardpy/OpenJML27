@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008, 2021, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2008, 2026, Oracle and/or its affiliates. All rights reserved.
  * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
  *
  * This code is free software; you can redistribute it and/or modify it
@@ -29,8 +29,6 @@
 #include "runtime/globals_extension.hpp"
 
 class VM_Version: public Abstract_VM_Version {
-  friend class JVMCIVMStructs;
-
   static bool _has_simd;
   static bool _has_mp_ext;
 
@@ -107,6 +105,8 @@ class VM_Version: public Abstract_VM_Version {
   friend class VM_Version_StubGenerator;
 
   static void initialize_cpu_information(void);
+
+  static bool profile_all_receivers_at_type_check() { return false; }
 };
 
 #endif // CPU_ARM_VM_VERSION_ARM_HPP

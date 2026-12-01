@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2022, 2025, Oracle and/or its affiliates. All rights reserved.
  * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
  *
  * This code is free software; you can redistribute it and/or modify it
@@ -20,22 +20,31 @@
  * or visit www.oracle.com if you need additional information or have any
  * questions.
  */
-/**
+
+/*
  * @test
- * @bug 8295232
- * @summary Ensures java.locale.useOldISOCodes is statically initialized
+ * @bug 8295232 8353118 8355522
+ * @summary Tests for the "java.locale.useOldISOCodes" system property
  * @library /test/lib
- * @run main UseOldISOCodesTest
+ * @run junit UseOldISOCodesTest
  */
+
 import java.util.Locale;
 import jdk.test.lib.process.ProcessTools;
 
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+
 public class UseOldISOCodesTest {
-    public static void main(String[] args) throws Exception {
-        ProcessTools.executeTestJvm("-Djava.locale.useOldISOCodes=true", "UseOldISOCodesTest$Runner")
+
+    @Test
+    public void testUseOldISOCodes() throws Exception {
+        var oa = ProcessTools.executeTestJava("-Djava.locale.useOldISOCodes=true", "UseOldISOCodesTest$Runner")
                 .outputTo(System.out)
-                .errorTo(System.err)
-                .shouldHaveExitValue(0);
+                .errorTo(System.err);
+        oa.shouldHaveExitValue(0);
+        oa.stderrShouldMatch("WARNING: The system property \"java.locale.useOldISOCodes\" is no longer supported. Any specified value will be ignored.");
     }
 
     static class Runner {
@@ -43,11 +52,9 @@ public class UseOldISOCodesTest {
         private static final String newCode = "he";
 
         public static void main(String[] args) {
-            System.setProperty("java.locale.useOldISOCodes", "false");
-            Locale locale = Locale.of(newCode);
-            if(!obsoleteCode.equals(locale.getLanguage())){
-                throw new RuntimeException("Expected that newcode mapped to old ");
-            }
+            // Ensure java.locale.useOldISOCodes should have no effect
+            assertNotEquals(obsoleteCode, Locale.of(newCode).getLanguage(),
+                    "newCode 'he' was mapped to 'iw' with useOldISOCodes=true");
         }
     }
 }

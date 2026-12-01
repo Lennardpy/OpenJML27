@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2007, 2023, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2007, 2025, Oracle and/or its affiliates. All rights reserved.
  * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
  *
  * This code is free software; you can redistribute it and/or modify it
@@ -31,7 +31,6 @@ import java.awt.image.ColorModel;
 import java.awt.image.ComponentColorModel;
 import java.awt.image.ComponentSampleModel;
 import java.awt.image.Raster;
-import java.lang.annotation.Native;
 import java.nio.ByteOrder;
 
 import sun.awt.image.ByteComponentRaster;
@@ -42,7 +41,7 @@ import static java.nio.ByteOrder.LITTLE_ENDIAN;
 
 final class LCMSImageLayout {
 
-    static int BYTES_SH(int x) {
+    private static int BYTES_SH(int x) {
         return x;
     }
 
@@ -50,13 +49,11 @@ final class LCMSImageLayout {
         return x << 7;
     }
 
-    static int CHANNELS_SH(int x) {
+    private static int CHANNELS_SH(int x) {
         return x << 3;
     }
 
-    static int PREMUL_SH(int x) {
-        return x << 23;
-    }
+    private static final int PREMUL     = 1 << 23;
     private static final int SWAPFIRST  = 1 << 14;
     private static final int DOSWAP     = 1 << 10;
     private static final int PT_GRAY_8        = CHANNELS_SH(1) | BYTES_SH(1);
@@ -64,21 +61,14 @@ final class LCMSImageLayout {
     private static final int PT_RGB_8         = CHANNELS_SH(3) | BYTES_SH(1);
     private static final int PT_RGBA_8        = PT_RGB_8  | EXTRA_SH(1);
     private static final int PT_ARGB_8        = PT_RGBA_8 | SWAPFIRST;
-    private static final int PT_ARGB_8_PREMUL = PT_ARGB_8 | PREMUL_SH(1);
+    private static final int PT_ARGB_8_PREMUL = PT_ARGB_8 | PREMUL;
     private static final int PT_BGR_8         = PT_RGB_8  | DOSWAP;
     private static final int PT_ABGR_8        = PT_BGR_8  | EXTRA_SH(1);
-    private static final int PT_ABGR_8_PREMUL = PT_ABGR_8 | PREMUL_SH(1);
+    private static final int PT_ABGR_8_PREMUL = PT_ABGR_8 | PREMUL;
 //  private static final int PT_BGRA_8        = PT_ABGR_8 | SWAPFIRST;
     private static final int SWAP_ENDIAN =
             ByteOrder.nativeOrder() == LITTLE_ENDIAN ? DOSWAP : 0;
-    @Native
-    private static final int DT_BYTE = 0;
-    @Native
-    private static final int DT_SHORT = 1;
-    @Native
-    private static final int DT_INT = 2;
     int pixelType;
-    int dataType;
     int width;
     int height;
     int nextRowOffset;
@@ -95,12 +85,10 @@ final class LCMSImageLayout {
      * @param  data the storage of pixels: {@code byte[], short[] or int[]}
      * @param  length the length of the data array
      * @param  nc the number of color components
-     * @param  dt the type of data array: DT_BYTE, DT_SHORT or DT_INT
      * @param  size the size of one color component in bytes
      */
-    private LCMSImageLayout(Object data, int length, int nc, int dt, int size) {
+    private LCMSImageLayout(Object data, int length, int nc, int size) {
         dataArray = data;
-        dataType = dt;
         dataArrayLength = length * size;
         pixelType = CHANNELS_SH(nc) | BYTES_SH(size);
         width = length / nc;
@@ -111,11 +99,11 @@ final class LCMSImageLayout {
     }
 
     LCMSImageLayout(byte[] data, int nc) {
-        this(data, data.length, nc, DT_BYTE, Byte.BYTES);
+        this(data, data.length, nc, Byte.BYTES);
     }
 
     LCMSImageLayout(short[] data, int nc) {
-        this(data, data.length, nc, DT_SHORT, Short.BYTES);
+        this(data, data.length, nc, Short.BYTES);
     }
 
     private LCMSImageLayout() {
@@ -127,7 +115,9 @@ final class LCMSImageLayout {
     static LCMSImageLayout createImageLayout(BufferedImage image) {
         LCMSImageLayout l = new LCMSImageLayout();
 
-        switch (image.getType()) {
+        Raster raster = image.getRaster();
+        int type = image.getType();
+        switch (type) {
             case BufferedImage.TYPE_INT_RGB, BufferedImage.TYPE_INT_ARGB:
                 l.pixelType = PT_ARGB_8 ^ SWAP_ENDIAN;
                 break;
@@ -166,7 +156,7 @@ final class LCMSImageLayout {
                             return null;
                         }
                     }
-                    return createImageLayout(image.getRaster(), cm);
+                    return createImageLayout(raster, cm);
                 }
                 return null;
         }
@@ -174,47 +164,42 @@ final class LCMSImageLayout {
         l.width = image.getWidth();
         l.height = image.getHeight();
 
-        switch (image.getType()) {
+        switch (type) {
             case BufferedImage.TYPE_INT_RGB, BufferedImage.TYPE_INT_ARGB,
                  BufferedImage.TYPE_INT_ARGB_PRE, BufferedImage.TYPE_INT_BGR ->
             {
-                var intRaster = (IntegerComponentRaster) image.getRaster();
+                if (!(raster instanceof IntegerComponentRaster intRaster)) {
+                    return null;
+                }
                 l.nextRowOffset = safeMult(4, intRaster.getScanlineStride());
                 l.nextPixelOffset = safeMult(4, intRaster.getPixelStride());
                 l.offset = safeMult(4, intRaster.getDataOffset(0));
                 l.dataArray = intRaster.getDataStorage();
                 l.dataArrayLength = 4 * intRaster.getDataStorage().length;
-                l.dataType = DT_INT;
             }
-            case BufferedImage.TYPE_3BYTE_BGR, BufferedImage.TYPE_4BYTE_ABGR,
+            case BufferedImage.TYPE_BYTE_GRAY, BufferedImage.TYPE_3BYTE_BGR,
+                 BufferedImage.TYPE_4BYTE_ABGR,
                  BufferedImage.TYPE_4BYTE_ABGR_PRE ->
             {
-                var byteRaster = (ByteComponentRaster) image.getRaster();
+                if (!(raster instanceof ByteComponentRaster byteRaster)) {
+                    return null;
+                }
                 l.nextRowOffset = byteRaster.getScanlineStride();
                 l.nextPixelOffset = byteRaster.getPixelStride();
                 int firstBand = byteRaster.getSampleModel().getNumBands() - 1;
                 l.offset = byteRaster.getDataOffset(firstBand);
                 l.dataArray = byteRaster.getDataStorage();
                 l.dataArrayLength = byteRaster.getDataStorage().length;
-                l.dataType = DT_BYTE;
-            }
-            case BufferedImage.TYPE_BYTE_GRAY -> {
-                var byteRaster = (ByteComponentRaster) image.getRaster();
-                l.nextRowOffset = byteRaster.getScanlineStride();
-                l.nextPixelOffset = byteRaster.getPixelStride();
-                l.offset = byteRaster.getDataOffset(0);
-                l.dataArray = byteRaster.getDataStorage();
-                l.dataArrayLength = byteRaster.getDataStorage().length;
-                l.dataType = DT_BYTE;
             }
             case BufferedImage.TYPE_USHORT_GRAY -> {
-                var shortRaster = (ShortComponentRaster) image.getRaster();
+                if (!(raster instanceof ShortComponentRaster shortRaster)) {
+                    return null;
+                }
                 l.nextRowOffset = safeMult(2, shortRaster.getScanlineStride());
                 l.nextPixelOffset = safeMult(2, shortRaster.getPixelStride());
                 l.offset = safeMult(2, shortRaster.getDataOffset(0));
                 l.dataArray = shortRaster.getDataStorage();
                 l.dataArrayLength = 2 * shortRaster.getDataStorage().length;
-                l.dataType = DT_SHORT;
             }
             default -> {
                 return null;
@@ -297,7 +282,7 @@ final class LCMSImageLayout {
             l.pixelType = (hasAlpha ? CHANNELS_SH(numBands - 1) | EXTRA_SH(1)
                                     : CHANNELS_SH(numBands)) | BYTES_SH(1);
             if (hasAlpha && cm.isAlphaPremultiplied()) {
-                l.pixelType |= PREMUL_SH(1);
+                l.pixelType |= PREMUL;
             }
 
             int[] bandOffsets = csm.getBandOffsets();
@@ -321,7 +306,6 @@ final class LCMSImageLayout {
             l.nextPixelOffset = br.getPixelStride();
 
             l.offset = br.getDataOffset(firstBand);
-            l.dataType = DT_BYTE;
             byte[] data = br.getDataStorage();
             l.dataArray = data;
             l.dataArrayLength = data.length;

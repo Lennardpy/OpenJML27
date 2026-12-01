@@ -7562,7 +7562,7 @@ public class JmlAttr extends Attr implements IJmlVisitor {
             }
             if (tree.var.isImplicitlyTyped()) {
                 Type inferredType = chk.checkLocalVarType(tree.var, elemtype, tree.var.name);
-                setSyntheticVariableType(tree.var, inferredType);
+                setupImplicitlyTypedVariable(tree.var, inferredType);
             }
             attribStat(tree.var, loopEnv);
             Env<AttrContext> labelenvi = env.dup(tree,loopEnv.info.dupUnshared());

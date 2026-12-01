@@ -11,8 +11,8 @@ import com.sun.tools.javac.util.JCDiagnostic.DiagnosticPosition;
 
 public class JmlTypeAnnotate extends Annotate.TypeAnnotate implements IJmlVisitor {
 
-	public JmlTypeAnnotate(Annotate annotate, Env<AttrContext> env, Symbol sym, DiagnosticPosition deferPos) {
-		annotate.super(env, sym, deferPos);
+	public JmlTypeAnnotate(Annotate annotate, Env<AttrContext> env, Symbol sym) {
+		annotate.super(env, sym);
 	}
 	
 	public void scan(JCTree tree) {

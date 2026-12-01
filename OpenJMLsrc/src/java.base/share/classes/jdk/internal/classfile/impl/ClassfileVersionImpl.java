@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2022, 2025, Oracle and/or its affiliates. All rights reserved.
  * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
  *
  * This code is free software; you can redistribute it and/or modify it
@@ -24,16 +24,19 @@
  */
 package jdk.internal.classfile.impl;
 
-import jdk.internal.classfile.ClassfileVersion;
+import java.lang.classfile.ClassFileVersion;
 
-public final class ClassfileVersionImpl
+import static java.lang.classfile.ClassFile.PREVIEW_MINOR_VERSION;
+
+public final class ClassFileVersionImpl
         extends AbstractElement
-        implements ClassfileVersion {
+        implements ClassFileVersion {
     private final int majorVersion, minorVersion;
 
-    public ClassfileVersionImpl(int majorVersion, int minorVersion) {
-        this.majorVersion = majorVersion;
-        this.minorVersion = minorVersion;
+    public ClassFileVersionImpl(int majorVersion, int minorVersion) {
+        this.majorVersion = Util.checkU2(majorVersion, "major version");
+        this.minorVersion = minorVersion == -1 ? PREVIEW_MINOR_VERSION
+                : Util.checkU2(minorVersion, "minor version");
     }
 
     @Override
@@ -53,6 +56,6 @@ public final class ClassfileVersionImpl
 
     @Override
     public String toString() {
-        return String.format("ClassfileVersion[majorVersion=%d, minorVersion=%d]", majorVersion, minorVersion);
+        return String.format("ClassFileVersion[majorVersion=%d, minorVersion=%d]", majorVersion, minorVersion);
     }
 }

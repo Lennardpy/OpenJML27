@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2017, 2022, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2017, 2025, Oracle and/or its affiliates. All rights reserved.
  * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
  *
  * This code is free software; you can redistribute it and/or modify it
@@ -25,6 +25,7 @@
 #ifndef SHARE_OOPS_ACCESSBACKEND_HPP
 #define SHARE_OOPS_ACCESSBACKEND_HPP
 
+#include "cppstdlib/type_traits.hpp"
 #include "gc/shared/barrierSetConfig.hpp"
 #include "memory/allocation.hpp"
 #include "metaprogramming/enableIf.hpp"
@@ -34,7 +35,12 @@
 #include "utilities/debug.hpp"
 #include "utilities/globalDefinitions.hpp"
 
-#include <type_traits>
+// Result from oop_arraycopy
+enum class OopCopyResult {
+  ok,                      // oop array copy sucessful
+  failed_check_class_cast, // oop array copy failed subtype check (ARRAYCOPY_CHECKCAST)
+  failed_check_null        // oop array copy failed null check (ARRAYCOPY_NOTNULL)
+};
 
 // This metafunction returns either oop or narrowOop depending on whether
 // an access needs to use compressed oops or not.
@@ -81,15 +87,6 @@ namespace AccessInternal {
              reinterpret_cast<intptr_t>((void*)base) + byte_offset);
   }
 
-  // This metafunction returns whether it is possible for a type T to require
-  // locking to support wide atomics or not.
-  template <typename T>
-#ifdef SUPPORTS_NATIVE_CX8
-  struct PossiblyLockedAccess: public std::false_type {};
-#else
-  struct PossiblyLockedAccess: public std::integral_constant<bool, (sizeof(T) > 4)> {};
-#endif
-
   template <DecoratorSet decorators, typename T>
   struct AccessFunctionTypes {
     typedef T (*load_at_func_t)(oop base, ptrdiff_t offset);
@@ -102,17 +99,17 @@ namespace AccessInternal {
     typedef T (*atomic_cmpxchg_func_t)(void* addr, T compare_value, T new_value);
     typedef T (*atomic_xchg_func_t)(void* addr, T new_value);
 
-    typedef bool (*arraycopy_func_t)(arrayOop src_obj, size_t src_offset_in_bytes, T* src_raw,
-                                     arrayOop dst_obj, size_t dst_offset_in_bytes, T* dst_raw,
-                                     size_t length);
+    typedef OopCopyResult (*arraycopy_func_t)(arrayOop src_obj, size_t src_offset_in_bytes, T* src_raw,
+                                              arrayOop dst_obj, size_t dst_offset_in_bytes, T* dst_raw,
+                                              size_t length);
     typedef void (*clone_func_t)(oop src, oop dst, size_t size);
   };
 
   template <DecoratorSet decorators>
   struct AccessFunctionTypes<decorators, void> {
-    typedef bool (*arraycopy_func_t)(arrayOop src_obj, size_t src_offset_in_bytes, void* src,
-                                     arrayOop dst_obj, size_t dst_offset_in_bytes, void* dst,
-                                     size_t length);
+    typedef OopCopyResult (*arraycopy_func_t)(arrayOop src_obj, size_t src_offset_in_bytes, void* src,
+                                              arrayOop dst_obj, size_t dst_offset_in_bytes, void* dst,
+                                              size_t length);
   };
 
   template <DecoratorSet decorators, typename T, BarrierType barrier> struct AccessFunction {};
@@ -139,13 +136,6 @@ namespace AccessInternal {
 
   template <DecoratorSet decorators, typename T, BarrierType barrier_type>
   typename AccessFunction<decorators, T, barrier_type>::type resolve_oop_barrier();
-
-  class AccessLocker {
-  public:
-    AccessLocker();
-    ~AccessLocker();
-  };
-  bool wide_atomic_needs_locking();
 
   void* field_addr(oop base, ptrdiff_t offset);
 
@@ -281,34 +271,6 @@ protected:
     HasDecorator<ds, MO_SEQ_CST>::value, T>::type
   atomic_xchg_internal(void* addr, T new_value);
 
-  // The following *_locked mechanisms serve the purpose of handling atomic operations
-  // that are larger than a machine can handle, and then possibly opt for using
-  // a slower path using a mutex to perform the operation.
-
-  template <DecoratorSet ds, typename T>
-  static inline typename EnableIf<
-    !AccessInternal::PossiblyLockedAccess<T>::value, T>::type
-  atomic_cmpxchg_maybe_locked(void* addr, T compare_value, T new_value) {
-    return atomic_cmpxchg_internal<ds>(addr, compare_value, new_value);
-  }
-
-  template <DecoratorSet ds, typename T>
-  static typename EnableIf<
-    AccessInternal::PossiblyLockedAccess<T>::value, T>::type
-  atomic_cmpxchg_maybe_locked(void* addr, T compare_value, T new_value);
-
-  template <DecoratorSet ds, typename T>
-  static inline typename EnableIf<
-    !AccessInternal::PossiblyLockedAccess<T>::value, T>::type
-  atomic_xchg_maybe_locked(void* addr, T new_value) {
-    return atomic_xchg_internal<ds>(addr, new_value);
-  }
-
-  template <DecoratorSet ds, typename T>
-  static typename EnableIf<
-    AccessInternal::PossiblyLockedAccess<T>::value, T>::type
-  atomic_xchg_maybe_locked(void* addr, T new_value);
-
 public:
   template <typename T>
   static inline void store(void* addr, T value) {
@@ -322,12 +284,12 @@ public:
 
   template <typename T>
   static inline T atomic_cmpxchg(void* addr, T compare_value, T new_value) {
-    return atomic_cmpxchg_maybe_locked<decorators>(addr, compare_value, new_value);
+    return atomic_cmpxchg_internal<decorators>(addr, compare_value, new_value);
   }
 
   template <typename T>
   static inline T atomic_xchg(void* addr, T new_value) {
-    return atomic_xchg_maybe_locked<decorators>(addr, new_value);
+    return atomic_xchg_internal<decorators>(addr, new_value);
   }
 
   template <typename T>
@@ -550,13 +512,13 @@ namespace AccessInternal {
     typedef typename AccessFunction<decorators, T, BARRIER_ARRAYCOPY>::type func_t;
     static func_t _arraycopy_func;
 
-    static bool arraycopy_init(arrayOop src_obj, size_t src_offset_in_bytes, T* src_raw,
-                               arrayOop dst_obj, size_t dst_offset_in_bytes, T* dst_raw,
-                               size_t length);
+    static OopCopyResult arraycopy_init(arrayOop src_obj, size_t src_offset_in_bytes, T* src_raw,
+                                        arrayOop dst_obj, size_t dst_offset_in_bytes, T* dst_raw,
+                                        size_t length);
 
-    static inline bool arraycopy(arrayOop src_obj, size_t src_offset_in_bytes, T* src_raw,
-                                 arrayOop dst_obj, size_t dst_offset_in_bytes, T* dst_raw,
-                                 size_t length) {
+    static inline OopCopyResult arraycopy(arrayOop src_obj, size_t src_offset_in_bytes, T* src_raw,
+                                          arrayOop dst_obj, size_t dst_offset_in_bytes, T* dst_raw,
+                                          size_t length) {
       assert_access_thread_state();
       return _arraycopy_func(src_obj, src_offset_in_bytes, src_raw,
                              dst_obj, dst_offset_in_bytes, dst_raw,
@@ -865,25 +827,27 @@ namespace AccessInternal {
 
     template <DecoratorSet decorators, typename T>
     inline static typename EnableIf<
-      HasDecorator<decorators, AS_RAW>::value && CanHardwireRaw<decorators>::value, bool>::type
+      HasDecorator<decorators, AS_RAW>::value && CanHardwireRaw<decorators>::value, OopCopyResult>::type
     arraycopy(arrayOop src_obj, size_t src_offset_in_bytes, T* src_raw,
               arrayOop dst_obj, size_t dst_offset_in_bytes, T* dst_raw,
               size_t length) {
       typedef RawAccessBarrier<decorators & RAW_DECORATOR_MASK> Raw;
       if (HasDecorator<decorators, INTERNAL_VALUE_IS_OOP>::value) {
-        return Raw::oop_arraycopy(src_obj, src_offset_in_bytes, src_raw,
-                                  dst_obj, dst_offset_in_bytes, dst_raw,
-                                  length);
+        Raw::oop_arraycopy(src_obj, src_offset_in_bytes, src_raw,
+                           dst_obj, dst_offset_in_bytes, dst_raw,
+                           length);
       } else {
-        return Raw::arraycopy(src_obj, src_offset_in_bytes, src_raw,
-                              dst_obj, dst_offset_in_bytes, dst_raw,
-                              length);
+        Raw::arraycopy(src_obj, src_offset_in_bytes, src_raw,
+                       dst_obj, dst_offset_in_bytes, dst_raw,
+                       length);
       }
+
+      return OopCopyResult::ok;
     }
 
     template <DecoratorSet decorators, typename T>
     inline static typename EnableIf<
-      HasDecorator<decorators, AS_RAW>::value && !CanHardwireRaw<decorators>::value, bool>::type
+      HasDecorator<decorators, AS_RAW>::value && !CanHardwireRaw<decorators>::value, OopCopyResult>::type
     arraycopy(arrayOop src_obj, size_t src_offset_in_bytes, T* src_raw,
               arrayOop dst_obj, size_t dst_offset_in_bytes, T* dst_raw,
               size_t length) {
@@ -902,7 +866,7 @@ namespace AccessInternal {
 
     template <DecoratorSet decorators, typename T>
     inline static typename EnableIf<
-      !HasDecorator<decorators, AS_RAW>::value, bool>::type
+      !HasDecorator<decorators, AS_RAW>::value, OopCopyResult>::type
     arraycopy(arrayOop src_obj, size_t src_offset_in_bytes, T* src_raw,
               arrayOop dst_obj, size_t dst_offset_in_bytes, T* dst_raw,
               size_t length) {
@@ -1046,18 +1010,18 @@ namespace AccessInternal {
   }
 
   template <DecoratorSet decorators, typename T>
-  inline bool arraycopy_reduce_types(arrayOop src_obj, size_t src_offset_in_bytes, T* src_raw,
-                                     arrayOop dst_obj, size_t dst_offset_in_bytes, T* dst_raw,
-                                     size_t length) {
+  inline OopCopyResult arraycopy_reduce_types(arrayOop src_obj, size_t src_offset_in_bytes, T* src_raw,
+                                              arrayOop dst_obj, size_t dst_offset_in_bytes, T* dst_raw,
+                                              size_t length) {
     return PreRuntimeDispatch::arraycopy<decorators>(src_obj, src_offset_in_bytes, src_raw,
                                                      dst_obj, dst_offset_in_bytes, dst_raw,
                                                      length);
   }
 
   template <DecoratorSet decorators>
-  inline bool arraycopy_reduce_types(arrayOop src_obj, size_t src_offset_in_bytes, HeapWord* src_raw,
-                                     arrayOop dst_obj, size_t dst_offset_in_bytes, HeapWord* dst_raw,
-                                     size_t length) {
+  inline OopCopyResult arraycopy_reduce_types(arrayOop src_obj, size_t src_offset_in_bytes, HeapWord* src_raw,
+                                              arrayOop dst_obj, size_t dst_offset_in_bytes, HeapWord* dst_raw,
+                                              size_t length) {
     const DecoratorSet expanded_decorators = decorators | INTERNAL_CONVERT_COMPRESSED_OOP;
     return PreRuntimeDispatch::arraycopy<expanded_decorators>(src_obj, src_offset_in_bytes, src_raw,
                                                               dst_obj, dst_offset_in_bytes, dst_raw,
@@ -1065,9 +1029,9 @@ namespace AccessInternal {
   }
 
   template <DecoratorSet decorators>
-  inline bool arraycopy_reduce_types(arrayOop src_obj, size_t src_offset_in_bytes, narrowOop* src_raw,
-                                     arrayOop dst_obj, size_t dst_offset_in_bytes, narrowOop* dst_raw,
-                                     size_t length) {
+  inline OopCopyResult arraycopy_reduce_types(arrayOop src_obj, size_t src_offset_in_bytes, narrowOop* src_raw,
+                                              arrayOop dst_obj, size_t dst_offset_in_bytes, narrowOop* dst_raw,
+                                              size_t length) {
     const DecoratorSet expanded_decorators = decorators | INTERNAL_CONVERT_COMPRESSED_OOP |
                                              INTERNAL_RT_USE_COMPRESSED_OOPS;
     return PreRuntimeDispatch::arraycopy<expanded_decorators>(src_obj, src_offset_in_bytes, src_raw,
@@ -1205,9 +1169,9 @@ namespace AccessInternal {
   }
 
   template <DecoratorSet decorators, typename T>
-  inline bool arraycopy(arrayOop src_obj, size_t src_offset_in_bytes, const T* src_raw,
-                        arrayOop dst_obj, size_t dst_offset_in_bytes, T* dst_raw,
-                        size_t length) {
+  inline OopCopyResult arraycopy(arrayOop src_obj, size_t src_offset_in_bytes, const T* src_raw,
+                                 arrayOop dst_obj, size_t dst_offset_in_bytes, T* dst_raw,
+                                 size_t length) {
     STATIC_ASSERT((HasDecorator<decorators, INTERNAL_VALUE_IS_OOP>::value ||
                    (std::is_same<T, void>::value || std::is_integral<T>::value) ||
                     std::is_floating_point<T>::value)); // arraycopy allows type erased void elements

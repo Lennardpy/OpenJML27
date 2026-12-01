@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2012, 2023, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2012, 2026, Oracle and/or its affiliates. All rights reserved.
  * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
  *
  * This code is free software; you can redistribute it and/or modify it
@@ -22,7 +22,6 @@
  *
  */
 
-#include "precompiled.hpp"
 #include "classfile/classLoaderDataGraph.hpp"
 #include "classfile/classLoaderStats.hpp"
 #include "classfile/javaClasses.hpp"
@@ -36,13 +35,15 @@
 #include "gc/shared/gcVMOperations.hpp"
 #include "gc/shared/objectCountEventSender.hpp"
 #include "jfr/jfrEvents.hpp"
+#include "jfr/periodic/jfrCompilerQueueUtilization.hpp"
 #include "jfr/periodic/jfrFinalizerStatisticsEvent.hpp"
 #include "jfr/periodic/jfrModuleEvent.hpp"
-#include "jfr/periodic/jfrOSInterface.hpp"
-#include "jfr/periodic/jfrThreadCPULoadEvent.hpp"
-#include "jfr/periodic/jfrThreadDumpEvent.hpp"
 #include "jfr/periodic/jfrNativeMemoryEvent.hpp"
 #include "jfr/periodic/jfrNetworkUtilization.hpp"
+#include "jfr/periodic/jfrOSInterface.hpp"
+#include "jfr/periodic/jfrRedactedEvents.hpp"
+#include "jfr/periodic/jfrThreadCPULoadEvent.hpp"
+#include "jfr/periodic/jfrThreadDumpEvent.hpp"
 #include "jfr/recorder/jfrRecorder.hpp"
 #include "jfr/utilities/jfrThreadIterator.hpp"
 #include "jfr/utilities/jfrTime.hpp"
@@ -61,8 +62,8 @@
 #include "runtime/os_perf.hpp"
 #include "runtime/thread.inline.hpp"
 #include "runtime/threads.hpp"
-#include "runtime/vmThread.hpp"
 #include "runtime/vm_version.hpp"
+#include "runtime/vmThread.hpp"
 #include "services/classLoadingService.hpp"
 #include "services/management.hpp"
 #include "services/memoryPool.hpp"
@@ -100,24 +101,15 @@ TRACE_REQUEST_FUNC(ResidentSetSize) {
 }
 
 TRACE_REQUEST_FUNC(JVMInformation) {
-  ResourceMark rm;
-  EventJVMInformation event;
-  event.set_jvmName(VM_Version::vm_name());
-  event.set_jvmVersion(VM_Version::internal_vm_info_string());
-  event.set_javaArguments(Arguments::java_command());
-  event.set_jvmArguments(Arguments::jvm_args());
-  event.set_jvmFlags(Arguments::jvm_flags());
-  event.set_jvmStartTime(Management::vm_init_done_time());
-  event.set_pid(os::current_process_id());
-  event.commit();
- }
+  JfrRedactedEvents::emit_jvm_information();
+}
 
 TRACE_REQUEST_FUNC(OSInformation) {
   ResourceMark rm;
-  char* os_name = NEW_RESOURCE_ARRAY(char, 2048);
-  JfrOSInterface::os_version(&os_name);
+  char* os_version = nullptr;
+  JfrOSInterface::os_version(&os_version);
   EventOSInformation event;
-  event.set_osVersion(os_name);
+  event.set_osVersion(os_version);
   event.commit();
 }
 
@@ -138,7 +130,7 @@ TRACE_REQUEST_FUNC(ModuleExport) {
 /*
  * This is left empty on purpose, having ExecutionSample as a requestable
  * is a way of getting the period. The period is passed to ThreadSampling::update_period.
- * Implementation in jfrSamples.cpp
+ * Implementation in periodic/sampling/jfrThreadSampler.cpp.
  */
 TRACE_REQUEST_FUNC(ExecutionSample) {
 }
@@ -169,7 +161,9 @@ TRACE_REQUEST_FUNC(NativeLibrary) {
 }
 
 TRACE_REQUEST_FUNC(InitialEnvironmentVariable) {
-  JfrOSInterface::generate_initial_environment_variable_events();
+  if (!JfrRedactedEvents::emit_initial_environment_variables()) {
+    log_debug(jfr, system)( "Unable to generate periodic event InitialEnvironmentVariable");
+  }
 }
 
 TRACE_REQUEST_FUNC(CPUInformation) {
@@ -221,6 +215,10 @@ TRACE_REQUEST_FUNC(ThreadCPULoad) {
   JfrThreadCPULoadEvent::send_events();
 }
 
+TRACE_REQUEST_FUNC(CompilerQueueUtilization) {
+  JfrCompilerQueueUtilization::send_events();
+}
+
 TRACE_REQUEST_FUNC(NetworkUtilization) {
   JfrNetworkUtilization::send_events();
 }
@@ -252,10 +250,7 @@ TRACE_REQUEST_FUNC(SystemProcess) {
     // feature is implemented, write real event
     while (processes != nullptr) {
       SystemProcess* tmp = processes;
-      const char* info = processes->command_line();
-      if (info == nullptr) {
-         info = processes->path();
-      }
+      const char* info = processes->path();
       if (info == nullptr) {
          info = processes->name();
       }
@@ -275,8 +270,11 @@ TRACE_REQUEST_FUNC(SystemProcess) {
   }
 }
 
+#if INCLUDE_JVMTI
 template <typename AgentEvent>
-static void send_agent_event(AgentEvent& event, const JvmtiAgent* agent) {
+static void send_agent_event(AgentEvent& event, const JvmtiAgent* agent, Ticks& timestamp) {
+  event.set_starttime(timestamp);
+  event.set_endtime(timestamp);
   event.set_name(agent->name());
   event.set_options(agent->options());
   event.set_dynamic(agent->is_dynamic());
@@ -286,30 +284,40 @@ static void send_agent_event(AgentEvent& event, const JvmtiAgent* agent) {
 }
 
 TRACE_REQUEST_FUNC(JavaAgent) {
-  const JvmtiAgentList::Iterator it =JvmtiAgentList::java_agents();
+  JvmtiAgentList::Iterator it = JvmtiAgentList::java_agents();
+  Ticks ticks = timestamp();
   while (it.has_next()) {
     const JvmtiAgent* agent = it.next();
     assert(agent->is_jplis(), "invariant");
     EventJavaAgent event;
-    send_agent_event(event, agent);
+    send_agent_event(event, agent, ticks);
   }
 }
 
-static void send_native_agent_events(const JvmtiAgentList::Iterator& it) {
+static void send_native_agent_events(JvmtiAgentList::Iterator& it, Ticks& timestamp) {
   while (it.has_next()) {
     const JvmtiAgent* agent = it.next();
     assert(!agent->is_jplis(), "invariant");
     EventNativeAgent event;
     event.set_path(agent->os_lib_path());
-    send_agent_event(event, agent);
+    send_agent_event(event, agent, timestamp);
   }
 }
 
 TRACE_REQUEST_FUNC(NativeAgent) {
-  const JvmtiAgentList::Iterator native_agents_it = JvmtiAgentList::native_agents();
-  send_native_agent_events(native_agents_it);
-  const JvmtiAgentList::Iterator xrun_agents_it = JvmtiAgentList::xrun_agents();
-  send_native_agent_events(xrun_agents_it);
+  Ticks ticks = timestamp();
+  JvmtiAgentList::Iterator native_agents_it = JvmtiAgentList::native_agents();
+  send_native_agent_events(native_agents_it, ticks);
+  JvmtiAgentList::Iterator xrun_agents_it = JvmtiAgentList::xrun_agents();
+  send_native_agent_events(xrun_agents_it, ticks);
+}
+#else  // INCLUDE_JVMTI
+TRACE_REQUEST_FUNC(JavaAgent)   {}
+TRACE_REQUEST_FUNC(NativeAgent) {}
+#endif // INCLUDE_JVMTI
+
+TRACE_REQUEST_FUNC(MethodTiming) {
+  // Emitted in Java, but defined in native to have Method type field.
 }
 
 TRACE_REQUEST_FUNC(ThreadContextSwitchRate) {
@@ -338,7 +346,7 @@ TRACE_REQUEST_FUNC(ThreadContextSwitchRate) {
 #define SEND_FLAGS_OF_TYPE(eventType, flagType)                   \
   do {                                                            \
     JVMFlag *flag = JVMFlag::flags;                               \
-    while (flag->name() != nullptr) {                                \
+    while (flag->name() != nullptr) {                             \
       if (flag->is_ ## flagType()) {                              \
         if (flag->is_unlocked()) {                                \
           Event ## eventType event;                               \
@@ -379,7 +387,7 @@ TRACE_REQUEST_FUNC(BooleanFlag) {
 }
 
 TRACE_REQUEST_FUNC(StringFlag) {
-  SEND_FLAGS_OF_TYPE(StringFlag, ccstr);
+  JfrRedactedEvents::emit_string_flags();
 }
 
 class VM_GC_SendObjectCountEvent : public VM_GC_HeapInspection {
@@ -416,7 +424,7 @@ TRACE_REQUEST_FUNC(GCConfiguration) {
   event.set_usesDynamicGCThreads(conf.uses_dynamic_gc_threads());
   event.set_isExplicitGCConcurrent(conf.is_explicit_gc_concurrent());
   event.set_isExplicitGCDisabled(conf.is_explicit_gc_disabled());
-  event.set_gcTimeRatio(conf.gc_time_ratio());
+  event.set_gcTimeRatio(static_cast<unsigned int>(conf.gc_time_ratio()));
   event.set_pauseTarget((s8)pause_target);
   event.commit();
 }
@@ -433,8 +441,8 @@ TRACE_REQUEST_FUNC(GCTLABConfiguration) {
 TRACE_REQUEST_FUNC(GCSurvivorConfiguration) {
   GCSurvivorConfiguration conf;
   EventGCSurvivorConfiguration event;
-  event.set_maxTenuringThreshold(conf.max_tenuring_threshold());
-  event.set_initialTenuringThreshold(conf.initial_tenuring_threshold());
+  event.set_maxTenuringThreshold(static_cast<u1>(conf.max_tenuring_threshold()));
+  event.set_initialTenuringThreshold(static_cast<u1>(conf.initial_tenuring_threshold()));
   event.commit();
 }
 
@@ -447,7 +455,7 @@ TRACE_REQUEST_FUNC(GCHeapConfiguration) {
   event.set_usesCompressedOops(conf.uses_compressed_oops());
   event.set_compressedOopsMode(conf.narrow_oop_mode());
   event.set_objectAlignment(conf.object_alignment_in_bytes());
-  event.set_heapAddressBits(conf.heap_address_size_in_bits());
+  event.set_heapAddressBits(static_cast<u1>(conf.heap_address_size_in_bits()));
   event.commit();
 }
 
@@ -457,30 +465,18 @@ TRACE_REQUEST_FUNC(YoungGenerationConfiguration) {
   EventYoungGenerationConfiguration event;
   event.set_maxSize((u8)max_size);
   event.set_minSize(conf.min_size());
-  event.set_newRatio(conf.new_ratio());
+  event.set_newRatio(static_cast<unsigned int>(conf.new_ratio()));
   event.commit();
 }
 
 TRACE_REQUEST_FUNC(InitialSystemProperty) {
-  SystemProperty* p = Arguments::system_properties();
-  JfrTicks time_stamp = JfrTicks::now();
-  while (p !=  nullptr) {
-    if (!p->internal()) {
-      EventInitialSystemProperty event(UNTIMED);
-      event.set_key(p->key());
-      event.set_value(p->value());
-      event.set_starttime(time_stamp);
-      event.set_endtime(time_stamp);
-      event.commit();
-    }
-    p = p->next();
-  }
+  JfrRedactedEvents::emit_initial_system_properties();
 }
 
 TRACE_REQUEST_FUNC(ThreadAllocationStatistics) {
   ResourceMark rm;
   int initial_size = Threads::number_of_threads();
-  GrowableArray<jlong> allocated(initial_size);
+  GrowableArray<uint64_t> allocated(initial_size);
   GrowableArray<traceid> thread_ids(initial_size);
   JfrTicks time_stamp = JfrTicks::now();
   JfrJavaThreadIterator iter;
@@ -515,10 +511,26 @@ TRACE_REQUEST_FUNC(ThreadAllocationStatistics) {
  *  the total memory reported is the amount of memory configured for the guest OS by the hypervisor.
  */
 TRACE_REQUEST_FUNC(PhysicalMemory) {
-  u8 totalPhysicalMemory = os::physical_memory();
+  physical_memory_size_type totalPhysicalMemory = os::physical_memory();
   EventPhysicalMemory event;
   event.set_totalSize(totalPhysicalMemory);
-  event.set_usedSize(totalPhysicalMemory - os::available_memory());
+  physical_memory_size_type avail_mem = 0;
+  // Return value ignored - defaulting to 0 on failure.
+  (void)os::available_memory(avail_mem);
+  event.set_usedSize(totalPhysicalMemory - avail_mem);
+  event.commit();
+}
+
+TRACE_REQUEST_FUNC(SwapSpace) {
+  EventSwapSpace event;
+  physical_memory_size_type total_swap_space = 0;
+  // Return value ignored - defaulting to 0 on failure.
+  (void)os::total_swap_space(total_swap_space);
+  event.set_totalSize(static_cast<s8>(total_swap_space));
+  physical_memory_size_type free_swap_space = 0;
+  // Return value ignored - defaulting to 0 on failure.
+  (void)os::free_swap_space(free_swap_space);
+  event.set_freeSize(static_cast<s8>(free_swap_space));
   event.commit();
 }
 
@@ -660,7 +672,7 @@ TRACE_REQUEST_FUNC(CompilerStatistics) {
 
 TRACE_REQUEST_FUNC(CompilerConfiguration) {
   EventCompilerConfiguration event;
-  event.set_threadCount(CICompilerCount);
+  event.set_threadCount(static_cast<s4>(CICompilerCount));
   event.set_tieredCompilation(TieredCompilation);
   event.set_dynamicCompilerThreadCount(UseDynamicNumberOfCompilerThreads);
   event.commit();
@@ -722,4 +734,10 @@ TRACE_REQUEST_FUNC(NativeMemoryUsage) {
 
 TRACE_REQUEST_FUNC(NativeMemoryUsageTotal) {
   JfrNativeMemoryEvent::send_total_event(timestamp());
+}
+
+TRACE_REQUEST_FUNC(JavaMonitorStatistics) {
+  EventJavaMonitorStatistics event;
+  event.set_count(ObjectSynchronizer::in_use_list_count());
+  event.commit();
 }

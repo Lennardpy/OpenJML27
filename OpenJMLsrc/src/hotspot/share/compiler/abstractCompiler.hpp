@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 1999, 2023, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 1999, 2026, Oracle and/or its affiliates. All rights reserved.
  * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
  *
  * This code is free software; you can redistribute it and/or modify it
@@ -33,14 +33,12 @@ typedef void (*initializer)(void);
 
 // Per-compiler statistics
 class CompilerStatistics {
-  friend class VMStructs;
-
   class Data {
     friend class VMStructs;
   public:
     elapsedTimer _time;  // time spent compiling
-    int _bytes;          // number of bytecodes compiled, including inlined bytecodes
-    int _count;          // number of compilations
+    uint _bytes;         // number of bytecodes compiled, including inlined bytecodes
+    uint _count;         // number of compilations
     Data() : _bytes(0), _count(0) {}
     void update(elapsedTimer time, int bytes) {
       _time.add(time);
@@ -55,13 +53,13 @@ class CompilerStatistics {
  public:
   Data _standard;  // stats for non-OSR compilations
   Data _osr;       // stats for OSR compilations
-  int _nmethods_size; //
-  int _nmethods_code_size;
+  uint _nmethods_size; //
+  uint _nmethods_code_size;
 
   double total_time() { return _standard._time.seconds() + _osr._time.seconds(); }
 
   double bytes_per_second() {
-    int bytes = _standard._bytes + _osr._bytes;
+    uint bytes = _standard._bytes + _osr._bytes;
     if (bytes == 0) {
       return 0.0;
     }
@@ -148,7 +146,6 @@ class AbstractCompiler : public CHeapObj<mtCompiler> {
   // Compiler type queries.
   bool is_c1() const                     { return _type == compiler_c1; }
   bool is_c2() const                     { return _type == compiler_c2; }
-  bool is_jvmci() const                  { return _type == compiler_jvmci; }
   CompilerType type() const              { return _type; }
 
   // Customization
@@ -165,18 +162,6 @@ class AbstractCompiler : public CHeapObj<mtCompiler> {
   // Compilation entry point for methods
   virtual void compile_method(ciEnv* env, ciMethod* target, int entry_bci, bool install_code, DirectiveSet* directive) {
     ShouldNotReachHere();
-  }
-
-  // Notifies this compiler that the current thread (`current`) is about to stop.
-  // The current thread currently holds the CompileThread_lock.
-  virtual void stopping_compiler_thread(CompilerThread* current) {
-    // Do nothing
-  }
-
-  // Notifies this compiler that queue is empty just prior to waiting on
-  // MethodCompileQueue_lock which is held by the current thread (`thread`).
-  virtual void on_empty_queue(CompileQueue* queue, CompilerThread* thread) {
-    // Do nothing
   }
 
   // Print compilation timers and statistics
