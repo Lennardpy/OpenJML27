@@ -1590,8 +1590,16 @@ public class JmlAttr extends Attr implements IJmlVisitor {
             }
         }
         
-        if (ok) attrSpecs(methodSym, env); // FIXME - use a specsEnv here?
-        else specs.setStatus(methodSym,  JmlSpecs.SpecsStatus.ERROR);
+        // OPENJML - JDK 22+ marks a constructor's env as a prologue (no 'this') until its super(...) call is attributed;
+        // a method specification describes the pre- and post-states, not the prologue
+        boolean prevCtorPrologue = env.info.ctorPrologue;
+        env.info.ctorPrologue = false;
+        try {
+            if (ok) attrSpecs(methodSym, env); // FIXME - use a specsEnv here?
+            else specs.setStatus(methodSym,  JmlSpecs.SpecsStatus.ERROR);
+        } finally {
+            env.info.ctorPrologue = prevCtorPrologue;
+        }
 //    	this.env = prevEnv;
     	
         jmlresolve.setAllowJML(prevAllow);
