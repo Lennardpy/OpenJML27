@@ -178,7 +178,9 @@ public class Check {
         if (options.isSet(n+LintCategory.DEPRECATION.option)) lint.enable(LintCategory.DEPRECATION);
         // As through JDK 21 (where OpenJML made the removal handler non-verbose): without -Xlint:removal (or -Xlint, -Xlint:all)
         // removal warnings are summarized in a note, as javac does for -Xlint:-removal
-        if (options.isEnabled(com.sun.tools.javac.main.Option.XLINT, LintCategory.REMOVAL)) lint.enable(LintCategory.REMOVAL);
+        if (options.isExplicitlyEnabled(com.sun.tools.javac.main.Option.XLINT, LintCategory.REMOVAL)          // -Xlint:removal
+                || options.isSet(com.sun.tools.javac.main.Option.XLINT_CUSTOM, com.sun.tools.javac.main.Option.LINT_CUSTOM_ALL) // -Xlint:all
+                || options.isSet(com.sun.tools.javac.main.Option.XLINT)) lint.enable(LintCategory.REMOVAL);       // -Xlint
         else lint.disable(LintCategory.REMOVAL);
         // warnOnAnyAccessToMembers = options.isSet("warnOnAccessToMembers"); // field is final -- cannot be reset
     }

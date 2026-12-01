@@ -67,6 +67,19 @@ public class typechecking extends TCBase {
         );
     }
 
+    /** 'var' in an enhanced for loop (JDK 27 represents 'var' by a JCVarType tree) */
+    @Test public void testVarInForeach() {
+        helpTCText("A.java", """
+                import java.util.List;
+                public class A {
+                    public static void m(List<String> xs) {
+                        for (var d : xs) { String s = d; }
+                    }
+                }
+                """
+        );
+    }
+
     /** JDK 22: unnamed variables; JDK 23: Markdown documentation comments */
     @Test public void testUnnamedVariableAndMarkdownComment() {
         helpTCText("A.java", """

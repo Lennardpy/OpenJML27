@@ -7565,6 +7565,7 @@ public class JmlAttr extends Attr implements IJmlVisitor {
             }
             if (tree.var.isImplicitlyTyped()) {
                 Type inferredType = chk.checkLocalVarType(tree.var, elemtype, tree.var.name);
+                tree.var.type = inferredType; // OPENJML - as in JDK 27's Attr.visitForeachLoop
                 setupImplicitlyTypedVariable(tree.var, inferredType);
             }
             attribStat(tree.var, loopEnv);

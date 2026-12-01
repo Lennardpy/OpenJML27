@@ -78,8 +78,12 @@ JDK 22 to 27 changed many of the javac internals that OpenJML extends. The main 
 - **Lint and `@SuppressWarnings`** are mapped by source position (JDK 27's `LintMapper`). OpenJML maps its
   specification files, nested classes and the JML specification written before a method, so suppressions in
   `.jml` files work as before.
-- **Flexible constructor bodies** (JDK 22+): a constructor's JML specification is not checked as if it were in the
-  constructor prologue, and javac's new constructor checks accept JML expressions.
+- **New language features work with JML**: `import module` declarations, compact source files (a top-level
+  `void main()` with JML statements in it), flexible constructor bodies (statements before `super(...)`), unnamed
+  variables and Markdown `///` comments are type-checked and verified. A constructor's JML specification is not
+  checked as if it were in the constructor prologue, and javac's new constructor checks accept JML expressions.
+  One limitation: `--rac` does not insert runtime checks into a constructor that has statements before its
+  `this(...)`/`super(...)` call (it says so with a warning); `--check` and `--esc` handle such constructors fully.
 - `var` is a tree node (`JCVarType`), `///` starts a Markdown doc comment, String Templates and `TypeTag.UNKNOWN`
   are gone, and many javac APIs changed (`Annotate`, `Check`, `Resolve`, `ParserFactory`, `JavacParser`, `Log`, ...).
 - **Library specifications** (branch [`specs`](../../tree/specs)) follow the JDK 27 library: new `final` classes,

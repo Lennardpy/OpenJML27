@@ -97,7 +97,10 @@ public class SpecsRacCompile extends TCBase {
         mockFiles.addMockByUri(f.toUri().normalize(), f);
         File outdir = Files.createTempDirectory("specsraccompile").toFile();
         try {
-            main.compile(new String[]{ "--rac", "-d", outdir.getPath(), f.getName() }, mockFiles);
+            // Specifications of JDK-internal packages (e.g. jdk.internal.event in JDK 27) need the package exported
+            main.compile(pkg.startsWith("jdk.internal.")
+                    ? new String[]{ "--add-exports", "java.base/" + pkg + "=ALL-UNNAMED", "--rac", "-d", outdir.getPath(), f.getName() }
+                    : new String[]{ "--rac", "-d", outdir.getPath(), f.getName() }, mockFiles);
         } finally {
             for (File ff: outdir.listFiles()) ff.delete();
             outdir.delete();
