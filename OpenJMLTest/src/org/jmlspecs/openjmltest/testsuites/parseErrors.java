@@ -26,19 +26,19 @@ public class parseErrors extends ParseBase {
 
     @Test public void orphanCatch() {
         checkParseErrors("class A { public A() { catch(Exception e) {}} }"
-                ,"/TEST.java:1: error: 'catch' without 'try'", 24, 23, 23, 23 // FIXME - Better would be end=28
+                ,"/TEST.java:1: error: 'catch' without 'try'", 24, 23, 23, 44 // FIXME - Better would be end=28
                 );
     }
 
     @Test public void orphanFinally() {
         checkParseErrors("class A { public A() { finally {}} }"
-                ,"/TEST.java:1: error: 'finally' without 'try'", 24, 31, 23, 23 // FIXME - start is after end
+                ,"/TEST.java:1: error: 'finally' without 'try'", 24, 31, 23, 33 // FIXME - start is after end
                 );
     }
 
     @Test public void orphanElse() {
         checkParseErrors("class A { public A() { else {}} }"
-                ,"/TEST.java:1: error: 'else' without 'if'", 24, 28, 23, 23 // FIXME - start is after end
+                ,"/TEST.java:1: error: 'else' without 'if'", 24, 28, 23, 30 // FIXME - start is after end
                 );
     }
 
@@ -85,7 +85,7 @@ public class parseErrors extends ParseBase {
         checkParseErrors("class A { public A() { /*@ model T<A B> t; */} }"
                 ,"/TEST.java:1: error: > or ',' expected", 38, 37, 37, 37
                 ,"/TEST.java:1: error: ';' expected", 39, 38, 38, 38
-                ,"/TEST.java:1: error: not a statement", 41, 40, 40, 40
+                ,"/TEST.java:1: error: not a statement", 41, 40, 40, 41
                 ,"/TEST.java:1: error: Expected a declaration or a JML construct inside the JML annotation here", 41, 40, 40, 40
                 );
     }
@@ -94,15 +94,15 @@ public class parseErrors extends ParseBase {
     @Test public void prematureTypeListEnd2() {
         checkParseErrors("class A { public A() { /*@ model T<A:B> t; */} }"
                 ,"/TEST.java:1: error: > or ',' expected", 37, 36, 36, 36
-                ,"/TEST.java:1: error: Error in parsed declaration, or misspelled keyword: //@ model T<A, (ERROR)> <error>", 37, 27, 36, 36
-                ,"/TEST.java:1: error: not a statement", 39, 37, 38, 38
+                ,"/TEST.java:1: error: Error in parsed declaration, or misspelled keyword: //@ model T<A, (ERROR)> <error>", 37, 27, 36, 37
+                ,"/TEST.java:1: error: not a statement", 39, 37, 38, 41
                 ,"/TEST.java:1: error: Expected a declaration or a JML construct inside the JML annotation here", 38, 37, 37, 37
                 );
     }
 
     @Test public void missingCase() {
         checkParseErrors("class A { public void m() { switch (x) { x = 0; } } }"
-                ,"/TEST.java:1: error: case, default, or '}' expected", 42, 41, 41, 41
+                ,"/TEST.java:1: error: case, default, or '}' expected", 42, 41, 41, 42
                 ,"/TEST.java:1: error: case, default, or '}' expected", 44
                 ,"/TEST.java:1: error: case, default, or '}' expected", 46
                 ,"/TEST.java:1: error: case, default, or '}' expected", 47
@@ -145,14 +145,14 @@ public class parseErrors extends ParseBase {
     // FIXME - review these
     @Test public void modsOnImpliesThat() {
         checkParseErrors("class A { /*@ requires true; also public implies_that requires true; */ public void m() { } }"
-                ,"/TEST.java:1: error: No modifiers are allowed prior to a lightweight specification case", 35, 34, 34, 34
+                ,"/TEST.java:1: error: No modifiers are allowed prior to a lightweight specification case", 35, 34, 34, 40
                 //,"/TEST.java:1: warning: No modifiers are allowed prior to a implies_that token", 35, 34, 34, 34
                 );
     }
 
     @Test public void modsOnForExample() {
         checkParseErrors("class A { /*@ requires true; also public for_example requires true; */ public void m() { } }"
-                ,"/TEST.java:1: error: No modifiers are allowed prior to a lightweight specification case", 35, 34, 34, 34
+                ,"/TEST.java:1: error: No modifiers are allowed prior to a lightweight specification case", 35, 34, 34, 40
                 //,"/TEST.java:1: warning: No modifiers are allowed prior to a for_example token", 35, 34, 34, 34
                 );
     }
@@ -165,7 +165,11 @@ public class parseErrors extends ParseBase {
     }
     
     @Test public void stringTemplate() {
+        // String templates (a preview feature in JDK 21 and 22) were removed in JDK 23
         checkParseErrors("class A { String s = STR.\"My \\{x} template\"; }"
+                ,"/TEST.java:1: error: illegal escape character", 31, 30, 30, 30
+                ,"/TEST.java:1: error: illegal start of type", 46, 45, 45, 45
+                ,"/TEST.java:1: error: reached end of file while parsing", 47, 46, 46, 46
                 );
     }
     
@@ -182,7 +186,7 @@ public class parseErrors extends ParseBase {
             public void m() {}
             }
             """
-            ,"/TEST.java:5: error: No modifiers are allowed prior to a lightweight specification case", 1, 54, 54 ,54  // FIXME - why this error
+            ,"/TEST.java:5: error: No modifiers are allowed prior to a lightweight specification case", 1, 54, 54 ,60  // FIXME - why this error
             ,"/TEST.java:5: warning: No modifiers are allowed prior to a for_example token", 1, 54, 54, 60
             
             );
@@ -201,7 +205,7 @@ public class parseErrors extends ParseBase {
             public void m() {}
             }
             """
-            ,"/TEST.java:5: error: No modifiers are allowed prior to a lightweight specification case", 6, 59, 59, 59 // FIXME - why these adiagnostics
+            ,"/TEST.java:5: error: No modifiers are allowed prior to a lightweight specification case", 6, 59, 59, 65 // FIXME - why these adiagnostics
             //,"/TEST.java:5: warning: No modifiers are allowed prior to a implies_that token", 8, 61, 61, 72
             
             );
@@ -229,7 +233,7 @@ public class parseErrors extends ParseBase {
                 }
                 """
                 ,"/TEST.java:3: error: Invalid clause or missing end of specification group token ( |} )", 3, 44, 44, 50
-                ,"/TEST.java:2: error: Method specifications without a following method declaration", 14, 23, 23, 23  // FIXME - why this cascade of errors
+                ,"/TEST.java:2: error: Method specifications without a following method declaration", 14, 23, 23, 64  // FIXME - why this cascade of errors
                 ,"/TEST.java:4: error: reached end of file while parsing", 2, 64, 64, 64
                 );
     }
@@ -285,7 +289,7 @@ public class parseErrors extends ParseBase {
             checkParseErrors("public c A {}");
         } catch (AssertionError a) {
             assertEquals("Intentional failure issued wrong message",
-                    "More errors observed (1) than expected. First extra: /TEST.java:1: error: class, interface, annotation type, enum, record, method or field expected line=1 col=8 start=0 pos=7 end=7",
+                    "More errors observed (1) than expected. First extra: /TEST.java:1: error: class, interface, annotation type, enum, record, method or field expected line=1 col=8 start=0 pos=7 end=9",
                     a.getMessage());
         }
     }
@@ -298,7 +302,7 @@ public class parseErrors extends ParseBase {
             checkParseErrors("public c A {}");
         } catch (AssertionError a) {
             assertEquals("Intentional failure issued wrong message",
-                    "More errors observed (1) than expected. First extra: /TEST.java:1: error: class, interface, annotation type, enum, record, method or field expected line=1 col=8 start=0 pos=7 end=7",
+                    "More errors observed (1) than expected. First extra: /TEST.java:1: error: class, interface, annotation type, enum, record, method or field expected line=1 col=8 start=0 pos=7 end=9",
                     a.getMessage());
         } finally {
             out = savedout;
@@ -314,7 +318,7 @@ public class parseErrors extends ParseBase {
                 );
         } catch (AssertionError a) {
             assertEquals("Intentional failure issued wrong message", 
-                    "Failed to match diagnostic 0 (col): /TEST.java:1: error: class, interface, annotation type, enum, record, method or field expected line=1 col=8 start=0 pos=7 end=7", 
+                    "Failed to match diagnostic 0 (col): /TEST.java:1: error: class, interface, annotation type, enum, record, method or field expected line=1 col=8 start=0 pos=7 end=9", 
                     a.getMessage());
         }
     }
@@ -343,7 +347,7 @@ public class parseErrors extends ParseBase {
                 );
         } catch (AssertionError a) {
             assertEquals("Intentional failure issued wrong message", 
-                    "Failed to match diagnostic 0 (text): /TEST.java:1: error: class, interface, annotation type, enum, record, method or field expected line=1 col=8 start=0 pos=7 end=7", 
+                    "Failed to match diagnostic 0 (text): /TEST.java:1: error: class, interface, annotation type, enum, record, method or field expected line=1 col=8 start=0 pos=7 end=9", 
                     a.getMessage());
         }
     }
@@ -357,7 +361,7 @@ public class parseErrors extends ParseBase {
                 );
         } catch (AssertionError a) {
             assertEquals("Intentional failure issued wrong message", 
-                    "Failed to match diagnostic 0 (col): /TEST.java:1: error: class, interface, annotation type, enum, record, method or field expected line=1 col=8 start=0 pos=7 end=7", 
+                    "Failed to match diagnostic 0 (col): /TEST.java:1: error: class, interface, annotation type, enum, record, method or field expected line=1 col=8 start=0 pos=7 end=9", 
                     a.getMessage());
         }
     }
@@ -371,7 +375,7 @@ public class parseErrors extends ParseBase {
                 );
         } catch (AssertionError a) {
             assertEquals("Intentional failure issued wrong message", 
-                    "Failed to match diagnostic 0 (start): /TEST.java:1: error: class, interface, annotation type, enum, record, method or field expected line=1 col=8 start=0 pos=7 end=7", 
+                    "Failed to match diagnostic 0 (start): /TEST.java:1: error: class, interface, annotation type, enum, record, method or field expected line=1 col=8 start=0 pos=7 end=9", 
                     a.getMessage());
         }
     }
@@ -385,7 +389,7 @@ public class parseErrors extends ParseBase {
                 );
         } catch (AssertionError a) {
             assertEquals("Intentional failure issued wrong message", 
-                    "Failed to match diagnostic 0 (pos): /TEST.java:1: error: class, interface, annotation type, enum, record, method or field expected line=1 col=8 start=0 pos=7 end=7", 
+                    "Failed to match diagnostic 0 (pos): /TEST.java:1: error: class, interface, annotation type, enum, record, method or field expected line=1 col=8 start=0 pos=7 end=9", 
                     a.getMessage());
         }
     }
@@ -399,7 +403,7 @@ public class parseErrors extends ParseBase {
                 );
         } catch (AssertionError a) {
             assertEquals("Intentional failure issued wrong message", 
-                    "Failed to match diagnostic 0 (end): /TEST.java:1: error: class, interface, annotation type, enum, record, method or field expected line=1 col=8 start=0 pos=7 end=7", 
+                    "Failed to match diagnostic 0 (end): /TEST.java:1: error: class, interface, annotation type, enum, record, method or field expected line=1 col=8 start=0 pos=7 end=9", 
                     a.getMessage());
         }
     }
@@ -413,7 +417,7 @@ public class parseErrors extends ParseBase {
                 );
         } catch (AssertionError a) {
             assertEquals("Intentional failure issued wrong message", 
-                    "Failed to match diagnostic 0 (pos): /TEST.java:1: error: class, interface, annotation type, enum, record, method or field expected line=1 col=8 start=0 pos=7 end=7", 
+                    "Failed to match diagnostic 0 (pos): /TEST.java:1: error: class, interface, annotation type, enum, record, method or field expected line=1 col=8 start=0 pos=7 end=9", 
                     a.getMessage());
         }
     }
@@ -437,7 +441,7 @@ public class parseErrors extends ParseBase {
         noExtraPrinting = true;
         try {
             checkParseErrors("public c A {}"
-                ,"/TEST.java:1: error: class, interface, annotation type, enum, record, method or field expected", 8, 0, 7, 7, 7
+                ,"/TEST.java:1: error: class, interface, annotation type, enum, record, method or field expected", 8, 0, 7, 9, 7
                 );
         } catch (AssertionError a) {
             assertEquals("Intentional failure issued wrong message", 
@@ -455,7 +459,7 @@ public class parseErrors extends ParseBase {
                 );
         } catch (AssertionError a) {
             assertEquals("Intentional failure issued wrong message", 
-                    "Failed to match diagnostic 0 (text): /TEST.java:1: error: class, interface, annotation type, enum, record, method or field expected line=1 col=8 start=0 pos=7 end=7", 
+                    "Failed to match diagnostic 0 (text): /TEST.java:1: error: class, interface, annotation type, enum, record, method or field expected line=1 col=8 start=0 pos=7 end=9", 
                     a.getMessage());
         }
     }
