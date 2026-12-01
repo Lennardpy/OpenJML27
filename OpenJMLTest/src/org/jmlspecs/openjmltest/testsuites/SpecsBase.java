@@ -153,9 +153,13 @@ public class SpecsBase extends TCBase {
             // Register by URI in the existing mockFiles (same object as main.mockFiles).
             mockFiles.addMockByUri(f.toUri().normalize(), f);
             // We turn off purity checking because there are too many purity errors in the specs to handle right now. (TODO)
-            int ex = main.compile(new String[]{
-                    "-Xlint:removal","-Xlint:deprecation", f.getName()},
-                    mockFiles).exitCode;
+            // Specifications of JDK-internal classes (e.g. jdk.internal.event.ThrowableTracer, used by java.lang.Error
+            // in JDK 27) need their package exported to be referenced from a test program
+            String pkg = className.substring(0, className.lastIndexOf('.'));
+            String[] args = className.startsWith("jdk.internal.")
+                    ? new String[]{ "--add-exports", "java.base/" + pkg + "=ALL-UNNAMED", "-Xlint:removal","-Xlint:deprecation", f.getName()}
+                    : new String[]{ "-Xlint:removal","-Xlint:deprecation", f.getName()};
+            int ex = main.compile(args, mockFiles).exitCode;
             int expected = expectedExit;
             boolean allNotes = collector.getDiagnostics().stream().allMatch(d->d.toString().contains("Note:"));
             boolean anyErrors = collector.getDiagnostics().stream().anyMatch(d->d.toString().contains("error:"));

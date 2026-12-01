@@ -47,5 +47,3 @@ Completed proving methods in java.util.IdentityHashMap.ValueSpliterator
 Proving methods in java.util.IdentityHashMap.EntrySpliterator
 Completed proving methods in java.util.IdentityHashMap.EntrySpliterator
 Completed proving methods in java.util.IdentityHashMap
-Note: $SPECS/java/util/IdentityHashMap.jml uses unchecked or unsafe operations.
-Note: Recompile with -Xlint:unchecked for details.

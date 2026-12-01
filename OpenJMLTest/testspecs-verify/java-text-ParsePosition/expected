@@ -16,8 +16,6 @@ Feasibility check - at return statement : OK
 Completed proof of java.text.ParsePosition.getErrorIndex() with prover !!!! - no warnings
 Starting proof of java.text.ParsePosition.equals(@Nullable Object) with prover !!!!
 Feasibility check - at return statement : OK
-Feasibility check - at return statement : OK
-Feasibility check - at return statement : OK
 Completed proof of java.text.ParsePosition.equals(@Nullable Object) with prover !!!! - no warnings
 Starting proof of java.text.ParsePosition.hashCode() with prover !!!!
 Note: Using bit-vector arithmetic
