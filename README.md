@@ -125,7 +125,21 @@ first (`xcodebuild -downloadComponent MetalToolchain`). Windows builds run under
 
 ## Tests
 
-TEST_STATUS_PLACEHOLDER
+OpenJML's own test suites (`OpenJMLTest`, 135 suites) are the reference. For comparison, upstream OpenJML
+(the same `master-21` commit this port is based on) was built on JDK 21 and run on the same machine:
+
+| Build | Passing | Failing |
+|---|---|---|
+| OpenJML27 (JDK 27) | 4,752 | 150 |
+| upstream OpenJML (JDK 21) | 4,742 | 153 |
+
+No test fails here that passes upstream: every remaining failure also fails in upstream's JDK 21 build (they are
+mostly long-standing items such as the `QueryPure`/`QuerySecret` suites and a few solver timeouts). Tests whose expected
+output depended on JDK 21 behavior (javac message wording, end positions, the JDK 21 library, removed APIs such as
+`JApplet`) were updated; the JDK 22–27 language features have new tests in `typechecking`.
+
+Run the tests with `OpenJMLTest/unittests/runpar` (`JOBS=n` sets the parallelism) or a single suite with
+`OpenJMLTest/unittests/runtests <suite>`.
 
 ## License
 
