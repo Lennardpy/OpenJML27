@@ -4795,7 +4795,8 @@ public class JmlAttr extends Attr implements IJmlVisitor {
                     "jml.message", currentMethodPurity + " methods may not call " + calleePurity.toString() + " methods: " + methsym);
             }
         }
-        if (methsym instanceof MethodSymbol m && m.isVarArgs() && m.getParameters().length() == tree.args.length() && tree.args.last().type.getTag() == TypeTag.BOT) {
+        // OPENJML - not for this(...)/super(...) calls, as through JDK 21; JDK 22+ (flexible constructor bodies) attributes them here too
+        if (methsym instanceof MethodSymbol m && m.isVarArgs() && !TreeInfo.isConstructorCall(tree) && m.getParameters().length() == tree.args.length() && tree.args.last().type.getTag() == TypeTag.BOT) {
             // If the varargs method has a single actual argument for the varargs formal argument, that argument may not be a null literal
             // The null literal is actually ambiguous -- is it a singleton array consisting of a null element or is it an array that is null
             utils.error(log.currentSourceFile(), tree.args.last(),
