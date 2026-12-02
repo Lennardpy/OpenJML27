@@ -33,7 +33,7 @@ Unzip into an empty folder and run the `openjml` script in it (`openjml.bat` on 
 `./mac-setup` once so that Gatekeeper lets the bundled JDK and solvers run.
 
 ```bash
-unzip openjml-macos-arm64-27.0.29.zip -d openjml
+unzip openjml-macos-arm64-27.0.30.zip -d openjml
 cd openjml
 ./mac-setup              # macOS only
 ./openjml --version
