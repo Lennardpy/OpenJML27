@@ -1,0 +1,10 @@
+#! /usr/bin/env bash
+
+LOCAL=$(dirname "$BASH_SOURCE[0]" )
+. "$LOCAL/../setup-script"
+
+## --rac of a call of an enum's values(): its default postcondition named _JMLvalues, which exists only
+## for ESC, and crashed RAC with "MISMATCHED BLOCKS"
+rm -rf actual bin
+(openjml --rac -d bin src/p/*.java && openjml-java -cp bin p.Lamp) >& actual
+diff actual expected && rm -rf actual bin

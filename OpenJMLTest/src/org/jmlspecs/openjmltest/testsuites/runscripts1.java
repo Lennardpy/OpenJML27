@@ -61,6 +61,11 @@ public class runscripts1 extends RunBase {
         doTest();
     }
 
+    // --rac of a call of an enum's values()
+    @Test public void racEnumValues() {
+        doTest();
+    }
+
     // --compile is a Java-only compile (#1082)
     @Test public void compileJmlErrors() {
         doTest();

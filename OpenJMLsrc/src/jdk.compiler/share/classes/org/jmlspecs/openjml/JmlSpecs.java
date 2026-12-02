@@ -1184,10 +1184,16 @@ public class JmlSpecs {
                 len.operator = treeutils.inteqSymbol;
                 len.setType(syms.booleanType);  // len: // \result.length == [[count]]
                 JmlMethodClauseExpr enn = new JmlTree.JmlMethodClauseExpr(pos, ensuresID, ensuresClauseKind,len); // ensures \result.length == [[count]]
-                JCExpression val = treeutils.makeEqObject(pos, res, valf);
-                // ensures \result == <Enum>._JMLvalues;
-                JmlMethodClause cval = M.at(pos).JmlMethodClauseExpr(ensuresID, ensuresClauseKind,val);
-                clauses = com.sun.tools.javac.util.List.<JmlMethodClause>of(en,enn,clp,clpa,sig,cval);
+                if (valf.sym != null) {
+                    JCExpression val = treeutils.makeEqObject(pos, res, valf);
+                    // ensures \result == <Enum>._JMLvalues;
+                    JmlMethodClause cval = M.at(pos).JmlMethodClauseExpr(ensuresID, ensuresClauseKind,val);
+                    clauses = com.sun.tools.javac.util.List.<JmlMethodClause>of(en,enn,clp,clpa,sig,cval);
+                } else {
+                    // _JMLvalues is declared only for ESC and inference (JmlParser.addImplicitEnumAxioms); without it
+                    // the clause would select a field with no symbol, which crashed --rac on a call of values()
+                    clauses = com.sun.tools.javac.util.List.<JmlMethodClause>of(en,enn,clp,clpa,sig);
+                }
                 // FIXME - need to add a helper, pure annotation
                 var mdef = (JmlMethodDecl)M.at(pos).MethodDef(sym,null);
                 addModifier(pos, Modifiers.SPEC_PURE, mdef.mods);
